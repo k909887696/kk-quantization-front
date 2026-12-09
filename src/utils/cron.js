@@ -41,10 +41,11 @@ function checkField(str, val) {
 /**
  * 获取 cron 表达式的下次执行时间
  * @param {string} expr - cron 表达式
+ * @param {Date|string|number} [fromTime] - 计算基准时间，为空时取当前时间
  * @returns {Date|null} 下次执行时间
  */
-export function getNextCronDate(expr) {
-  const dates = getNextCronDates(expr, 1)
+export function getNextCronDate(expr, fromTime) {
+  const dates = getNextCronDates(expr, 1, fromTime)
   return dates.length > 0 ? dates[0] : null
 }
 
@@ -52,9 +53,10 @@ export function getNextCronDate(expr) {
  * 获取 cron 表达式的未来多次执行时间
  * @param {string} expr - cron 表达式
  * @param {number} count - 获取次数
+ * @param {Date|string|number} [fromTime] - 计算基准时间，为空时取当前时间
  * @returns {Date[]} 执行时间数组
  */
-export function getNextCronDates(expr, count = 5) {
+export function getNextCronDates(expr, count = 5, fromTime) {
   const result = []
   if (!validateCron(expr)) return result
   try {
@@ -71,12 +73,21 @@ export function getNextCronDates(expr, count = 5) {
       ;[minuteStr, hourStr, dayStr, monthStr, weekStr] = parts
     }
 
-    const now = new Date()
-    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), 0)
-    if (isQuartz) {
+    // 基准时间：优先使用传入的时间（如DAG预执行时间），为空或非法时取当前时间
+    const hasBase = fromTime !== null && fromTime !== undefined && !isNaN(new Date(fromTime).getTime())
+    const base = hasBase ? new Date(fromTime) : new Date()
+    const next = new Date(base.getTime())
+    // 秒字段为固定值时按分钟步进，跨月/跨年的表达式也能在有限次数内命中；
+    // 传了基准时间时包含基准时刻本身（预执行时间即计划的下一次执行时间），未传时从下一分钟/下一秒开始
+    const stepByMinute = /^\d+$/.test(secondStr)
+    if (stepByMinute) {
+      next.setSeconds(parseInt(secondStr, 10), 0)
+      const alreadyPassed = hasBase ? next.getTime() < base.getTime() : next.getTime() <= base.getTime()
+      if (alreadyPassed) {
+        next.setMinutes(next.getMinutes() + 1)
+      }
+    } else if (!hasBase) {
       next.setSeconds(next.getSeconds() + 1)
-    } else {
-      next.setMinutes(next.getMinutes() + 1)
     }
 
     const maxIterations = 366 * 24 * 60
@@ -119,10 +130,10 @@ export function getNextCronDates(expr, count = 5) {
         result.push(new Date(next))
       }
 
-      if (isQuartz) {
-        next.setSeconds(next.getSeconds() + 1)
-      } else {
+      if (stepByMinute) {
         next.setMinutes(next.getMinutes() + 1)
+      } else {
+        next.setSeconds(next.getSeconds() + 1)
       }
     }
     return result

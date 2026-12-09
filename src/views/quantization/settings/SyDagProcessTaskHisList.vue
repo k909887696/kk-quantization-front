@@ -25,20 +25,6 @@
                         </el-form-item>
                         </el-row>
                         <el-row>
-                        <el-form-item label="上级执行实例任务编号:">
-                            <el-input v-model="listQuery.preProcessTaskId" placeholder="上级执行实例任务编号" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
-                        </el-form-item>
-                        <el-form-item label="下级执行实例任务编号:">
-                            <el-input v-model="listQuery.nextProcessTaskId" placeholder="下级执行实例任务编号" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
-                        </el-form-item>
-                        <el-form-item label="上级执行节点编号:">
-                            <el-input v-model="listQuery.preNodeCode" placeholder="上级执行节点编号" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
-                        </el-form-item>
-                        </el-row>
-                        <el-row>
-                        <el-form-item label="下级执行节点编号:">
-                            <el-input v-model="listQuery.nextNodeCode" placeholder="下级执行节点编号" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
-                        </el-form-item>
                         <el-form-item label="执行参数:">
                             <el-input v-model="listQuery.runParam" placeholder="执行参数" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
                         </el-form-item>
@@ -130,26 +116,6 @@
                             {{ scope.row.topNodeCode }}
                         </template>
                     </el-table-column>
-                    <el-table-column align="center" label="上级执行实例任务编号" width="150">
-                        <template slot-scope="scope">
-                            {{ scope.row.preProcessTaskId }}
-                        </template>
-                    </el-table-column>
-                    <el-table-column align="center" label="下级执行实例任务编号" width="150">
-                        <template slot-scope="scope">
-                            {{ scope.row.nextProcessTaskId }}
-                        </template>
-                    </el-table-column>
-                    <el-table-column align="center" label="上级执行节点编号" width="150">
-                        <template slot-scope="scope">
-                            {{ scope.row.preNodeCode }}
-                        </template>
-                    </el-table-column>
-                    <el-table-column align="center" label="下级执行节点编号" width="150">
-                        <template slot-scope="scope">
-                            {{ scope.row.nextNodeCode }}
-                        </template>
-                    </el-table-column>
                     <el-table-column align="center" label="执行参数" width="150">
                         <template slot-scope="scope">
                             {{ scope.row.runParam }}
@@ -230,18 +196,6 @@
                         <el-form-item label="起始执行节点编号" prop="type">
                             <el-input v-model="temp.topNodeCode"  placeholder="起始执行节点编号" />
                         </el-form-item>
-                        <el-form-item label="上级执行实例任务编号" prop="type">
-                            <el-input v-model="temp.preProcessTaskId"  placeholder="上级执行实例任务编号" />
-                        </el-form-item>
-                        <el-form-item label="下级执行实例任务编号" prop="type">
-                            <el-input v-model="temp.nextProcessTaskId"  placeholder="下级执行实例任务编号" />
-                        </el-form-item>
-                        <el-form-item label="上级执行节点编号" prop="type">
-                            <el-input v-model="temp.preNodeCode"  placeholder="上级执行节点编号" />
-                        </el-form-item>
-                        <el-form-item label="下级执行节点编号" prop="type">
-                            <el-input v-model="temp.nextNodeCode"  placeholder="下级执行节点编号" />
-                        </el-form-item>
                         <el-form-item label="执行参数" prop="type">
                             <el-input v-model="temp.runParam"  placeholder="执行参数" />
                         </el-form-item>
@@ -308,10 +262,6 @@ export default {
             dagId: undefined,
             nodeCode: undefined,
             topNodeCode: undefined,
-            preProcessTaskId: undefined,
-            nextProcessTaskId: undefined,
-            preNodeCode: undefined,
-            nextNodeCode: undefined,
             runParam: undefined,
             preRunTimeStart: undefined,
             preRunTimeEnd: undefined,
@@ -335,10 +285,6 @@ export default {
             dagId: undefined,
             nodeCode: undefined,
             topNodeCode: undefined,
-            preProcessTaskId: undefined,
-            nextProcessTaskId: undefined,
-            preNodeCode: undefined,
-            nextNodeCode: undefined,
             runParam: undefined,
             preRunTime: undefined,
             runCount: undefined,

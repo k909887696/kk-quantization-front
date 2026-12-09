@@ -166,6 +166,14 @@ const constantRoutes = [
             meta: { title: 'DAG实例', icon: 'table', menus: 'v_menu_select_SyDagProcessMain', check_permission: false }
           }, 
           {
+            // DAG实例详情页：由列表页查看详情跳转，不在菜单中展示
+            path: 'SyDagProcessMainDetail',
+            name: 'quantization_SyDagProcessMainDetail',
+            component: () => import('@/views/quantization/settings/SyDagProcessMainDetail'),
+            hidden: true,
+            meta: { title: 'DAG实例详情', icon: 'table', activeMenu: '/quantization/systemsetting/SyDagProcessMainList' }
+          },
+          {
             path: 'SyDagProcessFlowList',
             name: 'quantization_SyDagProcessFlowList',
             component: () => import('@/views/quantization/settings/SyDagProcessFlowList'),

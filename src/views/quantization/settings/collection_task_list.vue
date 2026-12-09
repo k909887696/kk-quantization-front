@@ -11,7 +11,7 @@
           </el-form-item>
           <el-form-item label="策略:">
             <el-select
-              v-model="listQuery.policyId"
+              v-model="listQuery.objectId"
               filterable
               remote
               reserve-keyword
@@ -74,7 +74,7 @@
       </el-table-column>
       <el-table-column align="center" label="策略编号" width="150">
         <template slot-scope="scope">
-          {{ scope.row.policyId }}
+          {{ scope.row.objectId }}
         </template>
       </el-table-column>
       <el-table-column label="执行类型" width="150" align="center">
@@ -186,7 +186,7 @@ export default {
       listQuery: {
         taskId: undefined,
         name: undefined,
-        policyId: undefined,
+        objectId: undefined,
         invokeCode: undefined,
         pageIndex: 1,
         pageSize: 10
@@ -194,7 +194,7 @@ export default {
       isExpetionOptions,
       dialogFormVisible: false,
       temp: {
-        policyId: undefined,
+        objectId: undefined,
         name: undefined,
         invokeCode: undefined,
         invokeCycle: undefined,

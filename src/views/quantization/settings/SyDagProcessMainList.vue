@@ -121,6 +121,11 @@
           </el-tag>
         </template>
       </el-table-column>
+      <el-table-column align="center" label="执行渠道" width="120">
+        <template slot-scope="scope">
+          {{ scope.row.channel || '-' }}
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="预执行时间" width="160">
         <template slot-scope="scope">
           <i class="el-icon-time" />
@@ -252,6 +257,13 @@
         </el-row>
         <el-row :gutter="20">
           <el-col :span="12">
+            <el-form-item label="执行渠道" prop="channel">
+              <el-input v-model="temp.channel" placeholder="执行渠道，为空时使用默认渠道" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
             <el-form-item label="预执行时间" prop="preRunTime">
               <el-date-picker v-model="temp.preRunTime" type="datetime" format="yyyy-MM-dd HH:mm:ss" value-format="yyyy-MM-dd HH:mm:ss" style="width: 100%;" placeholder="选择时间" />
             </el-form-item>
@@ -302,116 +314,14 @@
     <!-- JSON查看器 -->
     <json-viewer ref="jsonViewer" @save="onJsonSave" />
 
-    <!-- 执行实例详情（DAG图只读展示，不可编辑） -->
-    <el-dialog
-      title="DAG执行实例详情"
-      :visible.sync="detailVisible"
-      :close-on-click-modal="false"
-      top="10px"
-      width="90%"
-      custom-class="dag-detail-dialog"
-    >
-      <el-tabs v-model="detailActiveTab" type="border-card">
-        <el-tab-pane label="DAG执行图" name="graph">
-          <div v-if="detailActiveTab === 'graph' && detailLoaded" :style="{ display: 'flex', flexDirection: 'column', flex: '1 1 auto' }">
-            <dag-designer
-              ref="detailDesigner"
-              :readonly="true"
-              :initial-nodes="detailNodes"
-              :initial-edges="detailEdges"
-            />
-          </div>
-          <div v-else-if="detailActiveTab === 'graph'" class="pm-detail-loading">
-            <i class="el-icon-loading" /> 正在加载执行流程数据...
-          </div>
-        </el-tab-pane>
-        <el-tab-pane label="基本信息" name="basic">
-          <div class="pm-detail-info">
-            <el-row class="pm-detail-row">
-              <el-col :span="8" class="pm-detail-cell">
-                <span class="pm-detail-label">执行实例编码</span><span class="pm-detail-value">{{ detailMain.processId }}</span>
-              </el-col>
-              <el-col :span="8" class="pm-detail-cell">
-                <span class="pm-detail-label">执行实例名称</span><span class="pm-detail-value">{{ detailMain.processName }}</span>
-              </el-col>
-              <el-col :span="8" class="pm-detail-cell">
-                <span class="pm-detail-label">DAG主表编号</span><span class="pm-detail-value">{{ detailMain.dagId }}</span>
-              </el-col>
-            </el-row>
-            <el-row class="pm-detail-row">
-              <el-col :span="8" class="pm-detail-cell">
-                <span class="pm-detail-label">起始执行节点</span><span class="pm-detail-value">{{ detailMain.topNodeCode }}</span>
-              </el-col>
-              <el-col :span="8" class="pm-detail-cell">
-                <span class="pm-detail-label">状态</span>
-                <span class="pm-detail-value">
-                  <el-tag :type="statusTagType(detailMain.status)" size="mini">{{ statusLabel(detailMain.status) }}</el-tag>
-                </span>
-              </el-col>
-              <el-col :span="8" class="pm-detail-cell">
-                <span class="pm-detail-label">执行次数</span><span class="pm-detail-value">{{ detailMain.runCount }}</span>
-              </el-col>
-            </el-row>
-            <el-row class="pm-detail-row">
-              <el-col :span="8" class="pm-detail-cell">
-                <span class="pm-detail-label">预执行时间</span><span class="pm-detail-value">{{ formatTime(detailMain.preRunTime) }}</span>
-              </el-col>
-              <el-col :span="8" class="pm-detail-cell">
-                <span class="pm-detail-label">执行时间</span><span class="pm-detail-value">{{ formatTime(detailMain.runTime) }}</span>
-              </el-col>
-              <el-col :span="8" class="pm-detail-cell">
-                <span class="pm-detail-label">完成时间</span><span class="pm-detail-value">{{ formatTime(detailMain.finishTime) }}</span>
-              </el-col>
-            </el-row>
-            <el-row class="pm-detail-row">
-              <el-col :span="8" class="pm-detail-cell">
-                <span class="pm-detail-label">创建时间</span><span class="pm-detail-value">{{ formatTime(detailMain.createTime) }}</span>
-              </el-col>
-              <el-col :span="8" class="pm-detail-cell">
-                <span class="pm-detail-label">创建人编号</span><span class="pm-detail-value">{{ detailMain.createId }}</span>
-              </el-col>
-              <el-col :span="8" class="pm-detail-cell">
-                <span class="pm-detail-label">创建人名称</span><span class="pm-detail-value">{{ detailMain.createName }}</span>
-              </el-col>
-            </el-row>
-            <el-row class="pm-detail-row">
-              <el-col :span="24" class="pm-detail-cell">
-                <span class="pm-detail-label">全局参数</span>
-                <span class="pm-detail-value">
-                  <el-button v-if="detailMain.runParams" type="text" size="mini" icon="el-icon-view" @click="$refs.detailJsonViewer.show(detailMain.runParams, '执行实例全局参数')">
-                    查看JSON
-                  </el-button>
-                  <span v-else>-</span>
-                </span>
-              </el-col>
-            </el-row>
-            <el-row class="pm-detail-row">
-              <el-col :span="24" class="pm-detail-cell pm-detail-cell--top">
-                <span class="pm-detail-label">异常信息</span><span class="pm-detail-value pm-detail-pre">{{ detailMain.exMessage || '-' }}</span>
-              </el-col>
-            </el-row>
-          </div>
-        </el-tab-pane>
-      </el-tabs>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="detailVisible = false">
-          关闭
-        </el-button>
-      </div>
-    </el-dialog>
-
-    <!-- 详情专用只读JSON查看器 -->
-    <json-viewer ref="detailJsonViewer" :readonly="true" />
   </div>
 </template>
 
 <script>
 import { getSyDagProcessMainPageList, deleteSyDagProcessMainById, insertSyDagProcessMain, updateSyDagProcessMain, getSyDagProcessMainDetails, restartSyDagProcessMain, batchRestartSyDagProcessMain } from '@/api/quantization/SyDagProcessMainApi'
-import { getSyDagProcessFlowPageList } from '@/api/quantization/SyDagProcessFlowApi'
 import { getSyDagMainPageList } from '@/api/quantization/SyDagMainApi'
 import Pagination from '@/components/Pagination' // secondary package based on el-pagination
 import JsonViewer from '@/components/JsonViewer'
-import DagDesigner from '@/components/DagDesigner'
 import { parseTime, renderHeaderTip } from '@/utils/index.js'
 import waves from '@/directive/waves' // waves directive
 import config from '@/config'
@@ -433,7 +343,7 @@ const SHORTCUTS = [
 ]
 
 export default {
-  components: { Pagination, JsonViewer, DagDesigner },
+  components: { Pagination, JsonViewer },
   directives: { waves },
   filters: {},
   data() {
@@ -476,19 +386,13 @@ export default {
         runTime: undefined,
         finishTime: undefined,
         status: '0',
+        channel: undefined,
         createId: undefined,
         createName: undefined
       },
       dialogStatus: 'insert',
       // 多选（批量重新执行）
-      multipleSelection: [],
-      // 查看详情（DAG图只读）
-      detailVisible: false,
-      detailActiveTab: 'graph',
-      detailLoaded: false,
-      detailMain: {},
-      detailNodes: [],
-      detailEdges: []
+      multipleSelection: []
     }
   },
   computed: {
@@ -586,46 +490,15 @@ export default {
       const item = STATUS_OPTIONS.find(o => o.value === String(status))
       return item ? item.tag : 'info'
     },
-    formatTime(time) {
-      return time ? parseTime(new Date(time), '{y}-{m}-{d} {h}:{i}:{s}') : '-'
-    },
-    // 查看详情：用执行实例 + 实例流程数据初始化DAG图，只读展示
+    // 查看详情：跳转到独立的详情页面（DAG图只读 + 基本信息）
     viewDetail(row) {
-      this.detailActiveTab = 'graph'
-      this.detailMain = Object.assign({}, row)
-      this.detailNodes = []
-      this.detailEdges = []
-      this.detailLoaded = false
-      this.detailVisible = true
-
-      // 基本信息取详情接口，保证字段完整
-      getSyDagProcessMainDetails(row).then(response => {
-        this.detailMain = Object.assign({}, row, response.data || {})
-      })
-
-      getSyDagProcessFlowPageList({ processId: row.processId, pageIndex: 1, pageSize: 9999 }).then(response => {
-        const flows = response.data && response.data.result ? response.data.result : []
-        // 节点：取实例流程自身的节点与执行状态，由DagDesigner按状态着色
-        this.detailNodes = flows.map(flow => ({
-          nodeCode: flow.nodeCode,
-          nodeName: flow.nodeName || flow.nodeCode,
-          status: flow.status,
-          processFlowId: flow.processFlowId,
-          runParam: flow.runParam,
-          preRunTime: flow.preRunTime,
-          runTime: flow.runTime,
-          finishTime: flow.finishTime,
-          exMessage: flow.exMessage
-        }))
-        // 边：按实例流程的下级节点关系组装
-        this.detailEdges = flows
-          .filter(flow => flow.nextNodeCode)
-          .map(flow => ({ source: flow.nodeCode, target: flow.nextNodeCode }))
-        this.detailLoaded = true
+      this.$router.push({
+        path: '/quantization/systemsetting/SyDagProcessMainDetail',
+        query: { processId: row.processId }
       })
     },
     deleteData(row) {
-      this.$confirm('此操作将永久删除该记录, 是否继续?', '提示', {
+      this.$confirm('此操作将永久删除该执行实例及其流程记录、子任务、历史任务和调度任务, 是否继续?', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
@@ -669,6 +542,8 @@ export default {
       this.dialogStatus = 'update'
       getSyDagProcessMainDetails(row).then(response => {
         this.temp = Object.assign({}, response.data === null ? row : response.data) // copy obj
+        // 详情未返回渠道时用列表行兜底，避免编辑时渠道被清空
+        if (!this.temp.channel) this.temp.channel = row.channel
         this.temp.status = this.temp.status === null || this.temp.status === undefined ? undefined : String(this.temp.status)
         this.temp.preRunTime = this.temp.preRunTime ? parseTime(new Date(this.temp.preRunTime), '{y}-{m}-{d} {h}:{i}:{s}') : undefined
         this.temp.runTime = this.temp.runTime ? parseTime(new Date(this.temp.runTime), '{y}-{m}-{d} {h}:{i}:{s}') : undefined
@@ -715,81 +590,5 @@ export default {
   white-space: pre-wrap;
   word-break: break-all;
   line-height: 1.5;
-}
-
-/* 详情弹框：使用非 scoped + 专前缀类，避免深度选择器失效时布局堆在一起 */
-.dag-detail-dialog {
-  max-height: calc(100vh - 20px);
-  display: flex;
-  flex-direction: column;
-}
-.dag-detail-dialog .el-dialog__body {
-  padding: 0 10px;
-  flex: 1;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-.dag-detail-dialog .el-tabs {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-.dag-detail-dialog .el-tabs__content {
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.dag-detail-dialog .el-tabs__content > .el-tab-pane {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  overflow: auto;
-}
-
-/* 基本信息：带边框的三列信息表 */
-.pm-detail-info {
-  margin: 12px;
-  border: 1px solid #ebeef5;
-  border-radius: 4px;
-  background: #fff;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-.pm-detail-info .pm-detail-row + .pm-detail-row {
-  border-top: 1px solid #ebeef5;
-}
-.pm-detail-info .pm-detail-cell {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 8px 14px;
-  font-size: 13px;
-}
-.pm-detail-info .pm-detail-cell + .pm-detail-cell {
-  border-left: 1px solid #ebeef5;
-}
-.pm-detail-info .pm-detail-cell--top {
-  align-items: flex-start;
-}
-.pm-detail-info .pm-detail-label {
-  flex: 0 0 120px;
-  color: #909399;
-}
-.pm-detail-info .pm-detail-value {
-  flex: 1;
-  min-width: 0;
-  color: #303133;
-  word-break: break-all;
-}
-.pm-detail-info .pm-detail-pre {
-  white-space: pre-wrap;
-  line-height: 1.6;
-}
-.pm-detail-loading {
-  padding: 40px;
-  text-align: center;
-  color: #909399;
 }
 </style>

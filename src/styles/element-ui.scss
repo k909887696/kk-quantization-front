@@ -17,11 +17,12 @@
 
 
 // to fixed https://github.com/ElemeFE/element/issues/2461
+// 所有弹框统一距顶部50px（未显式设置 top 的弹框也生效）
 .el-dialog {
   transform: none;
   left: 0;
   position: relative;
-  margin: 0 auto;
+  margin: 50px auto;
 }
 
 // refine element ui upload

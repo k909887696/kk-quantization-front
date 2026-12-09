@@ -90,7 +90,7 @@
       <el-table-column align="center" label="执行cron表达式" width="220">
         <template slot-scope="scope">
           <div>{{ scope.row.runCron }}</div>
-          <el-button type="text" size="mini" @click="showNextRunTime(scope.row.runCron)">下次执行时间</el-button>
+          <el-button type="text" size="mini" @click="showNextRunTime(scope.row)">下次执行时间</el-button>
         </template>
       </el-table-column>
       <el-table-column align="center" label="预执行时间" width="110">
@@ -147,7 +147,7 @@
       :title="dialogStatus === 'insert' ? '添加DAG' : '编辑DAG'"
       :visible.sync="dialogFormVisible"
       :close-on-click-modal="false"
-      top="10px"
+      top="50px"
       width="90%"
       custom-class="dag-dialog"
     >
@@ -190,6 +190,9 @@
                 <el-option label="禁用" :value="0" />
               </el-select>
             </el-form-item>
+            <el-form-item label="执行渠道" prop="channel">
+              <el-input v-model="temp.channel" placeholder="执行渠道，为空时使用默认渠道" />
+            </el-form-item>
             <el-form-item label="异常信息" prop="exMessage">
               <el-input v-model="temp.exMessage" type="textarea" :rows="3" placeholder="异常信息" />
             </el-form-item>
@@ -219,7 +222,7 @@
     </el-dialog>
 
     <!-- Cron表达式选择弹框 -->
-    <el-dialog title="选择Cron表达式" :visible.sync="showCronDialog" :close-on-click-modal="false" :append-to-body="true" width="680px" top="5vh">
+    <el-dialog title="选择Cron表达式" :visible.sync="showCronDialog" :close-on-click-modal="false" :append-to-body="true" width="680px" top="50px">
       <vcrontab :expression="cronExpressionTemp" @hide="showCronDialog=false" @fill="crontabFill" />
     </el-dialog>
 
@@ -564,13 +567,16 @@ export default {
     handleNodeCreated(node) {
       this.availableNodes.push(node)
     },
-    // 显示下次执行时间
-    showNextRunTime(cronExpr) {
+    // 显示下次执行时间：以该DAG的预执行时间为基准计算，预执行时间已过期时以当前时间为基准（与后端规则一致）
+    showNextRunTime(row) {
+      const cronExpr = row && row.runCron
       if (!cronExpr) {
         this.$message.warning('表达式为空')
         return
       }
-      const dates = getNextCronDates(cronExpr, 5)
+      const preRunTime = row.preRunTime ? new Date(row.preRunTime) : null
+      const baseTime = preRunTime && preRunTime.getTime() > Date.now() ? preRunTime : new Date()
+      const dates = getNextCronDates(cronExpr, 5, baseTime)
       if (dates.length > 0) {
         this.nextRunTimes = dates
         this.showNextRunDialog = true
@@ -601,7 +607,9 @@ export default {
         this.cronError = '表达式格式错误，应为5位: 分 时 日 月 周'
         return
       }
-      const next = getNextCronDate(expr)
+      // 预览同样以表单里的预执行时间为基准，未设置时按当前时间
+      const baseTime = this.temp.preRunTime ? new Date(this.temp.preRunTime) : null
+      const next = getNextCronDate(expr, baseTime)
       if (next) {
         const nextStr = parseTime(next, '{y}-{m}-{d} {h}:{i}:{s}')
         this.cronInfo = '下次执行时间: ' + nextStr
@@ -661,7 +669,7 @@ export default {
 
 <style scoped>
 .dag-dialog {
-  max-height: calc(100vh - 20px);
+  max-height: calc(100vh - 80px);
   display: flex;
   flex-direction: column;
 }
