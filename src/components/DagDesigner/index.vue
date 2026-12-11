@@ -167,61 +167,60 @@
       </div>
     </el-dialog>
     <!-- 只读模式下的节点执行详情 -->
-    <el-dialog :visible.sync="nodeDetailVisible" title="节点执行详情" top="50px" :width="subTaskVisible ? '1200px' : '640px'" :close-on-click-modal="false" :append-to-body="true">
+    <el-dialog :visible.sync="nodeDetailVisible" title="节点执行详情" top="50px" :width="subTaskVisible ? '1200px' : '900px'" :close-on-click-modal="false" :append-to-body="true">
       <div class="node-detail">
-        <div class="detail-row">
-          <span class="detail-label">流程节点编号</span>
-          <span class="detail-value">{{ nodeDetail.processFlowId || '-' }}</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">节点名称</span>
-          <span class="detail-value">{{ nodeDetail.nodeName }}</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">节点编码</span>
-          <span class="detail-value">{{ nodeDetail.nodeCode }}</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">执行状态</span>
-          <span class="detail-value">
-            <el-tag :type="statusTagType(nodeDetail.status)" size="mini">{{ statusLabel(nodeDetail.status) }}</el-tag>
-          </span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">执行次数</span>
-          <span class="detail-value">{{ formatCount(nodeRunCount) }}</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">执行渠道</span>
-          <span class="detail-value">{{ nodeDetail.channel || '-' }}</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">子任务总数</span>
-          <span class="detail-value">{{ formatCount(nodeDetail.subTaskCount) }}</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">待执行子任务数</span>
-          <span class="detail-value">{{ formatCount(nodeDetail.subTaskPreCount) }}</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">已完成子任务数</span>
-          <span class="detail-value">{{ formatCount(nodeDetail.subTaskFinishCount) }}</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">预执行时间</span>
-          <span class="detail-value">{{ formatTime(nodeDetail.preRunTime) }}</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">执行时间</span>
-          <span class="detail-value">{{ formatTime(nodeDetail.runTime) }}</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">完成时间</span>
-          <span class="detail-value">{{ formatTime(nodeDetail.finishTime) }}</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">异常信息</span>
-          <span class="detail-value detail-pre">{{ nodeDetail.exMessage || '-' }}</span>
+        <!-- 两列布局：每行左右各一个字段，保证两列行数一致 -->
+        <div class="detail-grid">
+          <div class="detail-row">
+            <span class="detail-label">流程节点编号</span>
+            <span class="detail-value">{{ nodeDetail.processFlowId || '-' }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">子任务总数</span>
+            <span class="detail-value">{{ formatCount(nodeDetail.subTaskCount) }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">节点名称</span>
+            <span class="detail-value">{{ nodeDetail.nodeName }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">待执行子任务数</span>
+            <span class="detail-value">{{ formatCount(nodeDetail.subTaskPreCount) }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">节点编码</span>
+            <span class="detail-value">{{ nodeDetail.nodeCode }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">已完成子任务数</span>
+            <span class="detail-value">{{ formatCount(nodeDetail.subTaskFinishCount) }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">执行状态</span>
+            <span class="detail-value">
+              <el-tag :type="statusTagType(nodeDetail.status)" size="mini">{{ statusLabel(nodeDetail.status) }}</el-tag>
+            </span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">预执行时间</span>
+            <span class="detail-value">{{ formatTime(nodeDetail.preRunTime) }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">执行渠道</span>
+            <span class="detail-value">{{ nodeDetail.channel || '-' }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">执行时间</span>
+            <span class="detail-value">{{ formatTime(nodeDetail.runTime) }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">异常信息</span>
+            <span class="detail-value detail-pre">{{ nodeDetail.exMessage || '-' }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">完成时间</span>
+            <span class="detail-value">{{ formatTime(nodeDetail.finishTime) }}</span>
+          </div>
         </div>
         <div class="detail-row">
           <span class="detail-label">执行参数</span>
@@ -247,7 +246,14 @@
         </div>
       </div>
       <div v-if="readonly && processId" v-show="subTaskVisible" v-loading="subTaskLoading" class="sub-task-wrap">
-        <el-table :data="subTaskList" size="mini" border max-height="320" style="width: 100%;" empty-text="暂无子任务">
+        <div class="sub-task-filter">
+          <span class="filter-label">执行状态</span>
+          <el-select v-model="subTaskStatus" size="mini" clearable placeholder="全部" style="width: 110px;" @change="handleSubTaskStatusChange">
+            <el-option v-for="item in subTaskStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+          <span class="filter-total">共 {{ subTaskTotal }} 条</span>
+        </div>
+        <el-table :data="subTaskList" size="mini" border height="320" style="width: 100%;" empty-text="暂无子任务">
           <el-table-column label="子任务名称" prop="processTaskName" min-width="130" show-overflow-tooltip />
           <el-table-column label="批次" width="56" align="center">
             <template slot-scope="scope">{{ formatBatch(scope.row) }}</template>
@@ -285,6 +291,16 @@
             <template slot-scope="scope">{{ scope.row.exMessage || '-' }}</template>
           </el-table-column>
         </el-table>
+        <el-pagination
+          class="sub-task-pager"
+          background
+          small
+          layout="total, prev, pager, next, jumper"
+          :current-page="subTaskPageIndex"
+          :page-size="subTaskPageSize"
+          :total="subTaskTotal"
+          @current-change="handleSubTaskPageChange"
+        />
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button @click="nodeDetailVisible = false">关闭</el-button>
@@ -309,6 +325,11 @@ const FLOW_STATUS_OPTIONS = [
   { value: '2', label: '成功', fill: '#f0f9eb', stroke: '#67c23a', tag: 'success' },
   { value: '3', label: '失败', fill: '#fef0f0', stroke: '#f56c6c', tag: 'danger' }
 ]
+
+// 全部状态字典：在流程状态基础上补充已挂起（子任务与实例均可能挂起）
+const ALL_STATUS_OPTIONS = FLOW_STATUS_OPTIONS.concat([
+  { value: '4', label: '已挂起', fill: '#fdf6ec', stroke: '#e6a23c', tag: 'warning' }
+])
 
 // 节点执行参数格式化后不超过该行数时，直接在详情里展示
 const NODE_PARAM_INLINE_MAX_LINES = 10
@@ -372,6 +393,14 @@ export default {
       subTaskLoading: false,
       subTaskLoaded: false,
       subTaskList: [],
+      // 子任务分页总数（后端按条件过滤后的总条数）
+      subTaskTotal: 0,
+      // 子任务列表执行状态过滤与分页（每页10条，后端过滤分页）
+      subTaskStatus: '',
+      subTaskPageIndex: 1,
+      subTaskPageSize: 10,
+      // 子任务状态筛选字典
+      subTaskStatusOptions: ALL_STATUS_OPTIONS,
       nodeForm: {
         dagFlowId: '',
         dagId: '',
@@ -418,16 +447,6 @@ export default {
     nodeDetailRunParamInline() {
       const text = this.nodeDetailRunParamText
       return !!text && text.split('\n').length <= NODE_PARAM_INLINE_MAX_LINES
-    },
-    // 节点执行次数：取各批量子任务执行次数的最大值（同轮次各批次执行次数一致）
-    nodeRunCount() {
-      if (!this.subTaskList || this.subTaskList.length === 0) {
-        return null
-      }
-      return this.subTaskList.reduce((max, task) => {
-        const count = task.runCount === null || task.runCount === undefined ? 0 : task.runCount
-        return count > max ? count : max
-      }, 0)
     }
   },
   mounted() {
@@ -442,7 +461,26 @@ export default {
       this.graph = null
     }
   },
+  watch: {
+    // 父组件重新加载DAG流程数据后刷新画布：弹框会复用同一个组件实例，
+    // 只在首次初始化时渲染会导致再次编辑时始终显示第一次打开的设计图
+    initialNodes() {
+      this.refreshGraphData()
+    },
+    initialEdges() {
+      this.refreshGraphData()
+    }
+  },
   methods: {
+    // 初始数据变化后刷新画布：图已创建时按最新数据重新渲染，未创建时走可见后初始化流程
+    refreshGraphData() {
+      if (this._isDestroyed) return
+      if (this.graph && !this.graph.get('destroyed')) {
+        this.loadInitialData()
+        return
+      }
+      this.initWhenVisible()
+    },
     initWhenVisible() {
       if (this.initializing || this.graph) return
       this.initializing = true
@@ -957,7 +995,11 @@ export default {
       this.subTaskVisible = false
       this.subTaskLoaded = false
       this.subTaskList = []
-      // 预先加载子任务：既用于统计节点执行次数，展开列表时也可直接复用缓存
+      this.subTaskTotal = 0
+      // 重置执行状态过滤与分页
+      this.subTaskStatus = ''
+      this.subTaskPageIndex = 1
+      // 预先加载首页数据，展开列表时直接展示
       this.loadSubTaskList()
       this.nodeDetailVisible = true
     },
@@ -968,7 +1010,17 @@ export default {
         this.loadSubTaskList()
       }
     },
-    // 按流程节点编号查询该节点拆分出的子任务（调度任务）
+    // 切换执行状态后回到第一页并按条件重新查询
+    handleSubTaskStatusChange() {
+      this.subTaskPageIndex = 1
+      this.loadSubTaskList()
+    },
+    // 切换页码后按新页码查询
+    handleSubTaskPageChange(page) {
+      this.subTaskPageIndex = page
+      this.loadSubTaskList()
+    },
+    // 分页查询该节点拆分出的子任务（调度任务），执行状态由后端过滤
     loadSubTaskList() {
       const processFlowId = this.nodeDetail.processFlowId
       if (!processFlowId && !this.processId) {
@@ -976,23 +1028,23 @@ export default {
       }
       // 优先按流程节点编号关联；历史数据无流程节点编号时退回执行实例+节点编码
       const params = processFlowId
-        ? { processFlowId: processFlowId, pageIndex: 1, pageSize: 9999 }
-        : { processId: this.processId, nodeCode: this.nodeDetail.nodeCode, pageIndex: 1, pageSize: 9999 }
+        ? { processFlowId: processFlowId }
+        : { processId: this.processId, nodeCode: this.nodeDetail.nodeCode }
+      params.pageIndex = this.subTaskPageIndex
+      params.pageSize = this.subTaskPageSize
+      if (this.subTaskStatus) {
+        params.status = this.subTaskStatus
+      }
       this.subTaskLoading = true
       getSyDagProcessTaskPageList(params).then(response => {
-        const list = response.data && response.data.result ? response.data.result : []
-        // 批次索引升序（同批次按创建时间），便于对照子任务执行顺序
-        this.subTaskList = list.slice().sort((a, b) => {
-          const left = a.batchIndex === null || a.batchIndex === undefined ? -1 : a.batchIndex
-          const right = b.batchIndex === null || b.batchIndex === undefined ? -1 : b.batchIndex
-          if (left !== right) {
-            return left - right
-          }
-          return new Date(a.createTime || 0) - new Date(b.createTime || 0)
-        })
+        const data = response.data || {}
+        // 后端已按批次索引、创建时间升序返回
+        this.subTaskList = data.result ? data.result : []
+        this.subTaskTotal = data.totalCount || 0
         this.subTaskLoaded = true
       }).catch(() => {
         this.subTaskList = []
+        this.subTaskTotal = 0
       }).finally(() => {
         this.subTaskLoading = false
       })
@@ -1005,11 +1057,11 @@ export default {
       return (task.batchIndex + 1) + '/' + (task.batchTotal || '-')
     },
     statusLabel(status) {
-      const item = FLOW_STATUS_OPTIONS.find(o => o.value === String(status))
+      const item = ALL_STATUS_OPTIONS.find(o => o.value === String(status))
       return item ? item.label : (status || '-')
     },
     statusTagType(status) {
-      const item = FLOW_STATUS_OPTIONS.find(o => o.value === String(status))
+      const item = ALL_STATUS_OPTIONS.find(o => o.value === String(status))
       return item ? item.tag : 'info'
     },
     // 子任务数量：0需要正常显示，只有空值显示占位符
@@ -1098,6 +1150,12 @@ export default {
 .node-detail {
   padding: 0 10px;
 }
+/* 节点详情：两列等行布局，每行左右各一个字段 */
+.node-detail .detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+}
 .node-detail .detail-row {
   display: flex;
   align-items: flex-start;
@@ -1155,6 +1213,23 @@ export default {
 }
 .sub-task-wrap {
   margin: 4px 10px 10px;
+}
+.sub-task-filter {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #606266;
+}
+.sub-task-filter .filter-label {
+  margin-right: 6px;
+}
+.sub-task-filter .filter-total {
+  margin-left: auto;
+}
+.sub-task-pager {
+  margin-top: 8px;
+  text-align: right;
 }
 .content {
   display: flex;

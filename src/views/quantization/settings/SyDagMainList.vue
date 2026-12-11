@@ -114,7 +114,11 @@
       </el-table-column>
       <el-table-column align="center" label="异常信息" width="150">
         <template slot-scope="scope">
-          {{ scope.row.exMessage }}
+          <el-tooltip v-if="scope.row.exMessage" placement="top" effect="light" :open-delay="200" popper-class="long-text-tooltip">
+            <div class="table-text-ellipsis">{{ scope.row.exMessage }}</div>
+            <div slot="content" class="long-text-content">{{ scope.row.exMessage }}</div>
+          </el-tooltip>
+          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="280" class-name="small-padding fixed-width" fixed="right">
@@ -459,6 +463,9 @@ export default {
     editDataDialog(row) {
       this.dialogStatus = 'update'
       this.activeTab = 'basic'
+      // 先清空上一次的设计数据，流程加载完成后再重新渲染画布，避免复用画布时显示上一个DAG的设计图
+      this.initialNodes = []
+      this.initialEdges = []
       getSyDagMainDetails(row).then(response => {
         this.temp = Object.assign({}, response.data === null ? row : response.data)
         this.temp.status = Number(this.temp.status)
@@ -519,10 +526,11 @@ export default {
           const nodes = this.availableNodes.filter(n => nodeCodes.has(n.nodeCode)).map(n => {
             // 查找该节点在当前DAG流程中的数据
             const flow = flows.find(f => f.nodeCode === n.nodeCode)
+            // 画布节点统一用runParam：流程已保存的执行参数（runParams）优先，未保存时用节点默认参数
             return {
               ...n,
               dagFlowId: flow && flow.dagFlowId ? flow.dagFlowId : '',
-              runParams: flow && flow.runParams ? flow.runParams : n.runParams || ''
+              runParam: flow && flow.runParams ? flow.runParams : (n.runParam || '')
             }
           })
 

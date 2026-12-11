@@ -151,10 +151,10 @@
             placement="top"
             effect="light"
             :open-delay="200"
-            popper-class="dag-ex-message-tooltip"
+            popper-class="long-text-tooltip"
           >
-            <div class="ex-message-text">{{ scope.row.exMessage }}</div>
-            <div slot="content" class="dag-ex-message-content">{{ scope.row.exMessage }}</div>
+            <div class="table-text-ellipsis">{{ scope.row.exMessage }}</div>
+            <div slot="content" class="long-text-content">{{ scope.row.exMessage }}</div>
           </el-tooltip>
           <span v-else>-</span>
         </template>
@@ -572,23 +572,3 @@ export default {
   }
 }
 </script>
-
-<style>
-.dag-process-main-table .ex-message-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  line-height: 20px;
-}
-.dag-ex-message-tooltip {
-  max-width: calc(100vw - 40px);
-}
-.dag-ex-message-content {
-  max-width: 720px;
-  max-height: 60vh;
-  overflow: auto;
-  white-space: pre-wrap;
-  word-break: break-all;
-  line-height: 1.5;
-}
-</style>

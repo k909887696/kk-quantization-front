@@ -77,7 +77,11 @@
       </el-table-column>
       <el-table-column class-name="status-col" width="150" label="执行参数" align="center">
         <template slot-scope="scope">
-          {{ scope.row.invokeParams }}
+          <el-tooltip v-if="scope.row.invokeParams" placement="top" effect="light" :open-delay="200" popper-class="long-text-tooltip">
+            <div class="table-text-ellipsis">{{ scope.row.invokeParams }}</div>
+            <div slot="content" class="long-text-content">{{ scope.row.invokeParams }}</div>
+          </el-tooltip>
+          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="执行类型方法" width="50" align="center">

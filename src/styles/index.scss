@@ -89,3 +89,24 @@ div:focus {
   color: #909399;
   font-size: 14px;
 }
+
+/* 表格长文本列：单行省略，悬浮时以浮动框展示完整内容 */
+.table-text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 20px;
+}
+
+.long-text-tooltip {
+  max-width: calc(100vw - 40px);
+}
+
+.long-text-content {
+  max-width: 720px;
+  max-height: 60vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-height: 1.5;
+}

@@ -130,7 +130,11 @@
                     </el-table-column>
                     <el-table-column align="center" label="执行参数(JSON)" width="150">
                         <template slot-scope="scope">
-                            {{ scope.row.runParam }}
+                            <el-tooltip v-if="scope.row.runParam" placement="top" effect="light" :open-delay="200" popper-class="long-text-tooltip">
+                                <div class="table-text-ellipsis">{{ scope.row.runParam }}</div>
+                                <div slot="content" class="long-text-content">{{ scope.row.runParam }}</div>
+                            </el-tooltip>
+                            <span v-else>-</span>
                         </template>
                     </el-table-column>
                     <el-table-column align="center" label="预执行时间" width="110">
@@ -153,7 +157,11 @@
                     </el-table-column>
                     <el-table-column align="center" label="异常信息" width="150">
                         <template slot-scope="scope">
-                            {{ scope.row.exMessage }}
+                            <el-tooltip v-if="scope.row.exMessage" placement="top" effect="light" :open-delay="200" popper-class="long-text-tooltip">
+                                <div class="table-text-ellipsis">{{ scope.row.exMessage }}</div>
+                                <div slot="content" class="long-text-content">{{ scope.row.exMessage }}</div>
+                            </el-tooltip>
+                            <span v-else>-</span>
                         </template>
                     </el-table-column>
                     <el-table-column align="center" label="创建时间" width="110">

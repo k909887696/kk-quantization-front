@@ -80,7 +80,11 @@
                     </el-table-column>
                     <el-table-column align="center" label="执行参数JSON" width="150">
                         <template slot-scope="scope">
-                            {{ scope.row.runParams }}
+                            <el-tooltip v-if="scope.row.runParams" placement="top" effect="light" :open-delay="200" popper-class="long-text-tooltip">
+                                <div class="table-text-ellipsis">{{ scope.row.runParams }}</div>
+                                <div slot="content" class="long-text-content">{{ scope.row.runParams }}</div>
+                            </el-tooltip>
+                            <span v-else>-</span>
                         </template>
                     </el-table-column>
             <el-table-column label="" align="center" width="200" class-name="small-padding fixed-width" fixed="right">
