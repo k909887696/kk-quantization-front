@@ -99,7 +99,7 @@
     </el-table>
     <pagination v-show="total>0" :total="total" :page.sync="listQuery.pageIndex" :limit.sync="listQuery.pageSize" @pagination="getList" />
     <el-dialog title="异常信息" :visible.sync="dialogFormVisible" width="80%" :close-on-click-modal="false" top="50px">
-      <el-form class="edit-info-form" ref="dataForm" :model="temp" label-position="right" label-width="110px" style="width: 95%; margin-left:30px;    font-size: 15px;font-weight: 700;">
+      <el-form ref="dataForm" class="edit-info-form" :model="temp" label-position="right" label-width="110px" style="width: 95%; margin-left:30px;    font-size: 15px;font-weight: 700;">
         <span>{{ temp.exMsg }}</span>
       </el-form>
     </el-dialog>

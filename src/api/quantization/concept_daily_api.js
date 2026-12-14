@@ -4,7 +4,7 @@
 * @author kk
 * @since 2023-05-18
 */
-import request from '@/utils/request4Quantization'
+import request from '@/utils/request4View'
 import config from '@/config'
 
 // 查询列表分页

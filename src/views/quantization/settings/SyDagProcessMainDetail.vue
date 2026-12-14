@@ -100,7 +100,6 @@
 <script>
 import { getSyDagProcessMainDetails } from '@/api/quantization/SyDagProcessMainApi'
 import { getSyDagProcessFlowPageList } from '@/api/quantization/SyDagProcessFlowApi'
-import { getSyDagProcessTaskPageList } from '@/api/quantization/SyDagProcessTaskApi'
 import DagDesigner from '@/components/DagDesigner'
 import { parseTime } from '@/utils/index.js'
 
@@ -160,7 +159,7 @@ export default {
     this.firstLoad = false
   },
   methods: {
-    // 实例详情 + 实例流程 + 各节点调度任务，组装DAG只读图
+    // 实例详情 + 实例流程，组装DAG只读图（子任务在节点详情展开时按需加载）
     loadDetail() {
       if (!this.processId) {
         this.$message.error('缺少执行实例编码')
@@ -176,21 +175,9 @@ export default {
         this.detailMain = response.data || {}
       }).catch(() => {})
 
-      // 各节点调度任务：节点实际执行渠道以任务为准（实例渠道为空时由执行器类型渠道兜底）
-      const taskRequest = getSyDagProcessTaskPageList({ processId: this.processId, pageIndex: 1, pageSize: 9999 }).then(response => {
-        const tasks = response.data && response.data.result ? response.data.result : []
-        const channelMap = {}
-        tasks.forEach(task => {
-          if (task.nodeCode && task.channel && !channelMap[task.nodeCode]) {
-            channelMap[task.nodeCode] = task.channel
-          }
-        })
-        return channelMap
-      }).catch(() => ({}))
-
       const flowRequest = getSyDagProcessFlowPageList({ processId: this.processId, pageIndex: 1, pageSize: 9999 }).catch(() => ({ data: null }))
 
-      Promise.all([detailRequest, taskRequest, flowRequest]).then(([, channelMap, response]) => {
+      Promise.all([detailRequest, flowRequest]).then(([, response]) => {
         const flows = response.data && response.data.result ? response.data.result : []
         // 节点：取实例流程自身的节点与执行状态，由DagDesigner按状态着色
         this.nodes = flows.map(flow => ({
@@ -198,7 +185,7 @@ export default {
           nodeName: flow.nodeName || flow.nodeCode,
           status: flow.status,
           processFlowId: flow.processFlowId,
-          channel: channelMap[flow.nodeCode] || this.detailMain.channel,
+          channel: this.detailMain.channel,
           subTaskCount: flow.subTaskCount,
           subTaskPreCount: flow.subTaskPreCount,
           subTaskFinishCount: flow.subTaskFinishCount,

@@ -61,7 +61,7 @@
 
     <!-- 新建/编辑节点对话框 -->
     <el-dialog :visible.sync="nodeDialogVisible" :title="nodeDialogTitle" width="800px" :close-on-click-modal="false" :append-to-body="true">
-      <el-form class="edit-info-form" ref="nodeFormRef" :model="nodeForm" label-width="120px">
+      <el-form ref="nodeFormRef" class="edit-info-form" :model="nodeForm" label-width="120px">
         <!-- 新建节点模式：SyDagNode字段 -->
         <template v-if="!isEditMode">
           <el-row :gutter="20">

@@ -111,7 +111,7 @@
         </el-table>
         <pagination v-show="total>0" :total="total" :page.sync="listQuery.pageIndex" :limit.sync="listQuery.pageSize" @pagination="getPageList" />
         <el-dialog title="钉钉群机器人配置编辑" :visible.sync="dialogFormVisible" :close-on-click-modal="false" top="50px">
-            <el-form class="edit-info-form" ref="dataForm" :model="temp" label-position="right" label-width="110px" style="width: 650px; margin-left:50px;">
+            <el-form ref="dataForm" class="edit-info-form" :model="temp" label-position="right" label-width="110px" style="width: 650px; margin-left:50px;">
                         <el-form-item label="配置编号" prop="settingId">
                             <el-input v-model="temp.settingId" :disabled="dialogStatus==='update'" placeholder="配置编号"/>
                         </el-form-item>

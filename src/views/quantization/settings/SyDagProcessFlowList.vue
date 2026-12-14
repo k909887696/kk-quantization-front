@@ -170,15 +170,10 @@
                             <span>{{ parseTime(new Date(scope.row.createTime) ,'{y}-{m}-{d} {h}:{i}:{s}') }}</span>
                         </template>
                     </el-table-column>
-                    <el-table-column align="center" label="创建人编号" width="150">
-                        <template slot-scope="scope">
-                            {{ scope.row.createId }}
-                        </template>
-                    </el-table-column>
-                    <el-table-column align="center" label="创建人名称" width="150">
-                        <template slot-scope="scope">
-                            {{ scope.row.createName }}
-                        </template>
+                    <el-table-column align="center" label="创建人" width="220">
+                      <template slot-scope="scope">
+                        {{ scope.row.createName }}({{ scope.row.createId }})
+                      </template>
                     </el-table-column>
                     <el-table-column align="center" label="下级节点" width="150">
                         <template slot-scope="scope">
@@ -203,7 +198,7 @@
         </el-table>
         <pagination v-show="total>0" :total="total" :page.sync="listQuery.pageIndex" :limit.sync="listQuery.pageSize" @pagination="getPageList" />
         <el-dialog title="DAG执行实例流程表编辑" :visible.sync="dialogFormVisible" :close-on-click-modal="false" top="50px">
-            <el-form class="edit-info-form" ref="dataForm" :model="temp" label-position="right" label-width="110px" style="width: 400px; margin-left:50px;">
+            <el-form ref="dataForm" class="edit-info-form" :model="temp" label-position="right" label-width="110px" style="width: 400px; margin-left:50px;">
                         <el-form-item label="实例流程编码" prop="type">
                             <el-input v-model="temp.processFlowId" readonly disabled placeholder="实例流程编码"/>
                         </el-form-item>

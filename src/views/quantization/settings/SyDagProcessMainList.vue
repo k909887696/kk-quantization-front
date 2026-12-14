@@ -94,11 +94,6 @@
           {{ scope.row.dagId }}
         </template>
       </el-table-column>
-      <el-table-column align="center" label="起始执行节点编号" width="150">
-        <template slot-scope="scope">
-          {{ scope.row.topNodeCode }}
-        </template>
-      </el-table-column>
       <el-table-column align="center" label="执行实例全局参数" width="140">
         <template slot-scope="scope">
           <el-tooltip v-if="scope.row.runParams" content="点击查看JSON" placement="top">
@@ -165,14 +160,9 @@
           <span>{{ scope.row.createTime ? parseTime(new Date(scope.row.createTime), '{y}-{m}-{d} {h}:{i}:{s}') : '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="创建人编号" width="120">
+      <el-table-column align="center" label="创建人" width="220">
         <template slot-scope="scope">
-          {{ scope.row.createId }}
-        </template>
-      </el-table-column>
-      <el-table-column align="center" label="创建人名称" width="120">
-        <template slot-scope="scope">
-          {{ scope.row.createName }}
+          {{ scope.row.createName }}({{ scope.row.createId }})
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="280" class-name="small-padding fixed-width" fixed="right">
@@ -206,7 +196,7 @@
       top="50px"
       width="850px"
     >
-      <el-form class="edit-info-form" ref="dataForm" :model="temp" label-position="right" label-width="140px" style="margin-left: 20px; margin-right: 20px;">
+      <el-form ref="dataForm" class="edit-info-form" :model="temp" label-position="right" label-width="140px" style="margin-left: 20px; margin-right: 20px;">
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="执行实例编码" prop="processId">
@@ -226,8 +216,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="起始执行节点编号" prop="topNodeCode">
-              <el-input v-model="temp.topNodeCode" placeholder="起始执行节点编号" />
+            <el-form-item label="执行渠道" prop="channel">
+              <el-input v-model="temp.channel" placeholder="执行渠道，为空时使用默认渠道" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -257,13 +247,6 @@
         </el-row>
         <el-row :gutter="20">
           <el-col :span="12">
-            <el-form-item label="执行渠道" prop="channel">
-              <el-input v-model="temp.channel" placeholder="执行渠道，为空时使用默认渠道" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
             <el-form-item label="预执行时间" prop="preRunTime">
               <el-date-picker v-model="temp.preRunTime" type="datetime" format="yyyy-MM-dd HH:mm:ss" value-format="yyyy-MM-dd HH:mm:ss" style="width: 100%;" placeholder="选择时间" />
             </el-form-item>
@@ -281,12 +264,17 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="创建人编号" prop="createId">
-              <el-input v-model="temp.createId" placeholder="创建人编号" />
+            <el-form-item label="创建时间" prop="createTime">
+              <el-input v-model="temp.createTime" readonly disabled placeholder="创建时间" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="创建人编号" prop="createId">
+              <el-input v-model="temp.createId" placeholder="创建人编号" />
+            </el-form-item>
+          </el-col>
           <el-col :span="12">
             <el-form-item label="创建人名称" prop="createName">
               <el-input v-model="temp.createName" placeholder="创建人名称" />
@@ -387,6 +375,7 @@ export default {
         finishTime: undefined,
         status: '0',
         channel: undefined,
+        createTime: undefined,
         createId: undefined,
         createName: undefined
       },
@@ -549,13 +538,16 @@ export default {
         this.temp.preRunTime = this.temp.preRunTime ? parseTime(new Date(this.temp.preRunTime), '{y}-{m}-{d} {h}:{i}:{s}') : undefined
         this.temp.runTime = this.temp.runTime ? parseTime(new Date(this.temp.runTime), '{y}-{m}-{d} {h}:{i}:{s}') : undefined
         this.temp.finishTime = this.temp.finishTime ? parseTime(new Date(this.temp.finishTime), '{y}-{m}-{d} {h}:{i}:{s}') : undefined
+        // 创建时间只读展示：详情未返回时用列表行兜底
+        const createTime = this.temp.createTime || row.createTime
+        this.temp.createTime = createTime ? parseTime(new Date(createTime), '{y}-{m}-{d} {h}:{i}:{s}') : undefined
 
         this.dialogFormVisible = true
       })
     },
     addDataDialog(row) {
       this.dialogStatus = 'insert'
-      this.temp = Object.assign({ status: '0' }, row) // copy obj
+      this.temp = Object.assign({ status: '0', createTime: undefined }, row) // copy obj
       this.dialogFormVisible = true
     },
     // JSON查看器保存回调
