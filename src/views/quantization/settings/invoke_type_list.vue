@@ -72,7 +72,7 @@
     </el-table>
     <pagination v-show="total>0" :total="total" :page.sync="listQuery.pageIndex" :limit.sync="listQuery.pageSize" @pagination="getList" />
     <el-dialog :title="dialogStatus === 'insert' ? '添加调度类型' : '编辑调度类型'" :visible.sync="dialogFormVisible" :close-on-click-modal="false" top="50px" width="660px">
-      <el-form ref="dataForm" :model="temp" :rules="rules" label-position="right" label-width="150px" style="margin-left: 20px; margin-right: 20px;">
+      <el-form class="edit-info-form" ref="dataForm" :model="temp" :rules="rules" label-position="right" label-width="150px" style="margin-left: 20px; margin-right: 20px;">
         <el-form-item label="调度类型编号" prop="invokeCode">
           <el-input v-model="temp.invokeCode" :disabled="dialogStatus === 'update'" placeholder="注入bean id，创建后不可修改" />
         </el-form-item>

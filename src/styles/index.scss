@@ -4,6 +4,38 @@
 @import './element-ui.scss';
 @import './sidebar.scss';
 
+/* 编辑弹框统一风格：带边框的信息表（外框 + 行间横线 + 列间竖线 + 灰色 label） */
+.edit-info-form {
+  padding: 8px 16px;
+  border: 1px solid #ebeef5;
+  border-radius: 4px;
+  background: #fff;
+}
+.edit-info-form .el-form-item__label {
+  color: #909399;
+}
+.edit-info-form .el-form-item {
+  margin-bottom: 0;
+}
+/* 平铺结构：表单项之间加横线 */
+.edit-info-form > .el-form-item {
+  padding: 10px 0;
+  border-bottom: 1px solid #ebeef5;
+}
+.edit-info-form > .el-form-item:last-child {
+  border-bottom: none;
+}
+/* 栅格结构：行间横线、列间竖线 */
+.edit-info-form > .el-row + .el-row {
+  border-top: 1px solid #ebeef5;
+}
+.edit-info-form .el-col + .el-col {
+  border-left: 1px solid #ebeef5;
+}
+.edit-info-form .el-col .el-form-item {
+  padding: 10px 0;
+}
+
 body {
   height: 100%;
   -moz-osx-font-smoothing: grayscale;

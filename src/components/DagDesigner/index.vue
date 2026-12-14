@@ -61,7 +61,7 @@
 
     <!-- 新建/编辑节点对话框 -->
     <el-dialog :visible.sync="nodeDialogVisible" :title="nodeDialogTitle" width="800px" :close-on-click-modal="false" :append-to-body="true">
-      <el-form ref="nodeFormRef" :model="nodeForm" label-width="120px">
+      <el-form class="edit-info-form" ref="nodeFormRef" :model="nodeForm" label-width="120px">
         <!-- 新建节点模式：SyDagNode字段 -->
         <template v-if="!isEditMode">
           <el-row :gutter="20">
@@ -167,59 +167,65 @@
       </div>
     </el-dialog>
     <!-- 只读模式下的节点执行详情 -->
-    <el-dialog :visible.sync="nodeDetailVisible" title="节点执行详情" top="50px" :width="subTaskVisible ? '1200px' : '900px'" :close-on-click-modal="false" :append-to-body="true">
+    <el-dialog :visible.sync="nodeDetailVisible" title="节点执行详情" top="50px" width="1400px" :close-on-click-modal="false" :append-to-body="true">
       <div class="node-detail">
-        <!-- 两列布局：每行左右各一个字段，保证两列行数一致 -->
+        <!-- 三列布局：每列 4 行，字段横向对齐 -->
         <div class="detail-grid">
-          <div class="detail-row">
-            <span class="detail-label">流程节点编号</span>
-            <span class="detail-value">{{ nodeDetail.processFlowId || '-' }}</span>
+          <div class="detail-column">
+            <div class="detail-row">
+              <span class="detail-label">流程节点编号</span>
+              <span class="detail-value">{{ nodeDetail.processFlowId || '-' }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">节点名称</span>
+              <span class="detail-value">{{ nodeDetail.nodeName }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">节点编码</span>
+              <span class="detail-value">{{ nodeDetail.nodeCode }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">执行渠道</span>
+              <span class="detail-value">{{ nodeDetail.channel || '-' }}</span>
+            </div>
           </div>
-          <div class="detail-row">
-            <span class="detail-label">子任务总数</span>
-            <span class="detail-value">{{ formatCount(nodeDetail.subTaskCount) }}</span>
+          <div class="detail-column">
+            <div class="detail-row">
+              <span class="detail-label">子任务总数</span>
+              <span class="detail-value">{{ formatCount(nodeDetail.subTaskCount) }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">待执行子任务数</span>
+              <span class="detail-value detail-value-pending">{{ formatCount(nodeDetail.subTaskPreCount) }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">已完成子任务数</span>
+              <span class="detail-value detail-value-finished">{{ formatCount(nodeDetail.subTaskFinishCount) }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">执行状态</span>
+              <span class="detail-value">
+                <el-tag :type="statusTagType(nodeDetail.status)" size="mini">{{ statusLabel(nodeDetail.status) }}</el-tag>
+              </span>
+            </div>
           </div>
-          <div class="detail-row">
-            <span class="detail-label">节点名称</span>
-            <span class="detail-value">{{ nodeDetail.nodeName }}</span>
-          </div>
-          <div class="detail-row">
-            <span class="detail-label">待执行子任务数</span>
-            <span class="detail-value">{{ formatCount(nodeDetail.subTaskPreCount) }}</span>
-          </div>
-          <div class="detail-row">
-            <span class="detail-label">节点编码</span>
-            <span class="detail-value">{{ nodeDetail.nodeCode }}</span>
-          </div>
-          <div class="detail-row">
-            <span class="detail-label">已完成子任务数</span>
-            <span class="detail-value">{{ formatCount(nodeDetail.subTaskFinishCount) }}</span>
-          </div>
-          <div class="detail-row">
-            <span class="detail-label">执行状态</span>
-            <span class="detail-value">
-              <el-tag :type="statusTagType(nodeDetail.status)" size="mini">{{ statusLabel(nodeDetail.status) }}</el-tag>
-            </span>
-          </div>
-          <div class="detail-row">
-            <span class="detail-label">预执行时间</span>
-            <span class="detail-value">{{ formatTime(nodeDetail.preRunTime) }}</span>
-          </div>
-          <div class="detail-row">
-            <span class="detail-label">执行渠道</span>
-            <span class="detail-value">{{ nodeDetail.channel || '-' }}</span>
-          </div>
-          <div class="detail-row">
-            <span class="detail-label">执行时间</span>
-            <span class="detail-value">{{ formatTime(nodeDetail.runTime) }}</span>
-          </div>
-          <div class="detail-row">
-            <span class="detail-label">异常信息</span>
-            <span class="detail-value detail-pre">{{ nodeDetail.exMessage || '-' }}</span>
-          </div>
-          <div class="detail-row">
-            <span class="detail-label">完成时间</span>
-            <span class="detail-value">{{ formatTime(nodeDetail.finishTime) }}</span>
+          <div class="detail-column">
+            <div class="detail-row">
+              <span class="detail-label">预执行时间</span>
+              <span class="detail-value">{{ formatTime(nodeDetail.preRunTime) }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">执行时间</span>
+              <span class="detail-value">{{ formatTime(nodeDetail.runTime) }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">完成时间</span>
+              <span class="detail-value detail-value-finished">{{ formatTime(nodeDetail.finishTime) }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">异常信息</span>
+              <span class="detail-value detail-pre">{{ nodeDetail.exMessage || '-' }}</span>
+            </div>
           </div>
         </div>
         <div class="detail-row">
@@ -243,16 +249,16 @@
             </el-link>
             <i :class="subTaskVisible ? 'el-icon-arrow-up' : 'el-icon-arrow-down'" />
           </span>
+          <div v-show="subTaskVisible" class="sub-task-filter" @click.stop>
+            <span class="filter-label">执行状态</span>
+            <el-select v-model="subTaskStatus" size="mini" clearable placeholder="全部" style="width: 110px;" @change="handleSubTaskStatusChange">
+              <el-option v-for="item in subTaskStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
+            </el-select>
+            <span class="filter-total">共 {{ subTaskTotal }} 条</span>
+          </div>
         </div>
       </div>
       <div v-if="readonly && processId" v-show="subTaskVisible" v-loading="subTaskLoading" class="sub-task-wrap">
-        <div class="sub-task-filter">
-          <span class="filter-label">执行状态</span>
-          <el-select v-model="subTaskStatus" size="mini" clearable placeholder="全部" style="width: 110px;" @change="handleSubTaskStatusChange">
-            <el-option v-for="item in subTaskStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select>
-          <span class="filter-total">共 {{ subTaskTotal }} 条</span>
-        </div>
         <el-table :data="subTaskList" size="mini" border height="320" style="width: 100%;" empty-text="暂无子任务">
           <el-table-column label="子任务名称" prop="processTaskName" min-width="130" show-overflow-tooltip />
           <el-table-column label="批次" width="56" align="center">
@@ -316,6 +322,7 @@ import G6 from '@antv/g6'
 import JsonViewer from '@/components/JsonViewer'
 import { insertSyDagNode } from '@/api/quantization/SyDagNodeApi'
 import { getSyDagProcessTaskPageList } from '@/api/quantization/SyDagProcessTaskApi'
+import { getSyDagProcessFlowDetails } from '@/api/quantization/SyDagProcessFlowApi'
 import { parseTime } from '@/utils/index.js'
 
 // 实例流程状态字典与对应节点配色（0:待执行 1:执行中 2:成功 3:失败）
@@ -1002,6 +1009,44 @@ export default {
       // 预先加载首页数据，展开列表时直接展示
       this.loadSubTaskList()
       this.nodeDetailVisible = true
+      // 画布上的流程字段是实例详情页加载时的快照，打开详情时按流程节点编号重新查询最新统计与状态
+      this.refreshNodeDetail(model)
+    },
+    // 按流程节点编号查询最新流程节点数据，更新详情弹框内容并回写画布节点，避免再次打开仍展示旧快照
+    refreshNodeDetail(model) {
+      const processFlowId = model.processFlowId
+      if (!processFlowId) return
+      getSyDagProcessFlowDetails({ processFlowId: processFlowId }).then(response => {
+        const flow = response.data
+        // 弹框已切换到其他节点时不覆盖
+        if (!flow || this.nodeDetail.processFlowId !== processFlowId) return
+        const status = (flow.status === null || flow.status === undefined) ? '' : String(flow.status)
+        const detailFields = {
+          status: status,
+          subTaskCount: flow.subTaskCount,
+          subTaskPreCount: flow.subTaskPreCount,
+          subTaskFinishCount: flow.subTaskFinishCount,
+          preRunTime: flow.preRunTime,
+          runTime: flow.runTime,
+          finishTime: flow.finishTime,
+          exMessage: flow.exMessage || '',
+          runParam: flow.runParam
+        }
+        this.nodeDetail = Object.assign({}, this.nodeDetail, detailFields)
+        // 回写画布节点，节点着色随状态同步刷新
+        const node = this.graph && !this.graph.get('destroyed') ? this.graph.findById(model.id) : null
+        if (node) {
+          const statusOption = FLOW_STATUS_OPTIONS.find(item => item.value === status)
+          if (statusOption) {
+            detailFields.style = Object.assign({}, node.getModel().style, {
+              fill: statusOption.fill,
+              stroke: statusOption.stroke,
+              lineWidth: 2
+            })
+          }
+          this.graph.updateItem(node, detailFields)
+        }
+      }).catch(() => {})
     },
     // 展开/收起子任务列表，首次展开时加载
     toggleSubTaskList() {
@@ -1150,11 +1195,14 @@ export default {
 .node-detail {
   padding: 0 10px;
 }
-/* 节点详情：两列等行布局，每行左右各一个字段 */
+/* 节点详情：三列布局，每列独立纵向排列字段 */
 .node-detail .detail-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: 16px;
+}
+.node-detail .detail-column {
+  min-width: 0;
 }
 .node-detail .detail-row {
   display: flex;
@@ -1172,6 +1220,14 @@ export default {
   flex: 1;
   color: #303133;
   word-break: break-all;
+}
+/* 待执行子任务数：加粗蓝色突出剩余量；已完成子任务数与完成时间用成功色 */
+.node-detail .detail-value-pending {
+  color: #409eff;
+  font-weight: 600;
+}
+.node-detail .detail-value-finished {
+  color: #67c23a;
 }
 .node-detail .detail-pre {
   white-space: pre-wrap;
@@ -1217,7 +1273,8 @@ export default {
 .sub-task-filter {
   display: flex;
   align-items: center;
-  margin-bottom: 8px;
+  align-self: center;
+  margin-left: auto;
   font-size: 12px;
   color: #606266;
 }

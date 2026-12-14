@@ -206,7 +206,7 @@
       top="50px"
       width="850px"
     >
-      <el-form ref="dataForm" :model="temp" label-position="right" label-width="140px" style="margin-left: 20px; margin-right: 20px;">
+      <el-form class="edit-info-form" ref="dataForm" :model="temp" label-position="right" label-width="140px" style="margin-left: 20px; margin-right: 20px;">
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="执行实例编码" prop="processId">
@@ -490,12 +490,13 @@ export default {
       const item = STATUS_OPTIONS.find(o => o.value === String(status))
       return item ? item.tag : 'info'
     },
-    // 查看详情：跳转到独立的详情页面（DAG图只读 + 基本信息）
+    // 查看详情：在新标签页打开独立的详情页面（DAG图只读 + 基本信息）
     viewDetail(row) {
-      this.$router.push({
+      const routeData = this.$router.resolve({
         path: '/quantization/systemsetting/SyDagProcessMainDetail',
         query: { processId: row.processId }
       })
+      window.open(routeData.href, '_blank')
     },
     deleteData(row) {
       this.$confirm('此操作将永久删除该执行实例及其流程记录、子任务、历史任务和调度任务, 是否继续?', '提示', {

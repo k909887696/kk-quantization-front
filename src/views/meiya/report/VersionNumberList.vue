@@ -81,7 +81,7 @@
     </el-table>
     <pagination v-show="total>0" :total="total" :page.sync="listQuery.pageNum" :limit.sync="listQuery.pageSize" @pagination="getList" />
     <el-dialog title="版本号编辑" :visible.sync="dialogFormVisible" :close-on-click-modal="false" top="50px">
-      <el-form ref="dataForm" :model="temp" label-position="right" label-width="150px" style="width: 400px; margin-left:50px;">
+      <el-form class="edit-info-form" ref="dataForm" :model="temp" label-position="right" label-width="150px" style="width: 400px; margin-left:50px;">
         <el-form-item label="版本号类型编号" prop="type">
           <el-input v-model="temp.reportType" />
         </el-form-item>

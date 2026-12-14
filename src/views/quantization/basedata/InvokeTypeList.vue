@@ -93,7 +93,7 @@
         </el-table>
         <pagination v-show="total>0" :total="total" :page.sync="listQuery.pageIndex" :limit.sync="listQuery.pageSize" @pagination="getPageList" />
         <el-dialog title="系统设置-调度类型编辑" :visible.sync="dialogFormVisible" :close-on-click-modal="false" top="50px">
-            <el-form ref="dataForm" :model="temp" label-position="right" label-width="110px" style="width: 400px; margin-left:50px;">
+            <el-form class="edit-info-form" ref="dataForm" :model="temp" label-position="right" label-width="110px" style="width: 400px; margin-left:50px;">
                         <el-form-item label="調用類型編號(beanId)" prop="type">
                             <el-input v-model="temp.invokeCode" readonly disabled placeholder="調用類型編號(beanId)"/>
                         </el-form-item>

@@ -102,7 +102,7 @@
         </el-table>
         <pagination v-show="total>0" :total="total" :page.sync="listQuery.pageIndex" :limit.sync="listQuery.pageSize" @pagination="getPageList" />
         <el-dialog title="申万行业明细编辑" :visible.sync="dialogFormVisible" :close-on-click-modal="false" top="50px">
-            <el-form ref="dataForm" :model="temp" label-position="right" label-width="110px" style="width: 400px; margin-left:50px;">
+            <el-form class="edit-info-form" ref="dataForm" :model="temp" label-position="right" label-width="110px" style="width: 400px; margin-left:50px;">
                 <el-form-item label="指数代码" prop="type">
                     <el-input v-model="temp.indexCode" readonly disabled placeholder="指数代码"/>
                 </el-form-item>
