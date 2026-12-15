@@ -68,6 +68,14 @@ const constantRoutes = [
             meta: { title: '个股日线行情', icon: 'table', menus: 'v_menu_select_Daily', check_permission: false }
           },
           {
+            // 日线行情查看页：由个股基本信息列表跳转，不在菜单中展示
+            path: 'DailyKline',
+            name: 'quantization_basedata_DailyKline',
+            component: () => import('@/views/quantization/basedata/DailyKline'),
+            hidden: true,
+            meta: { title: '日线行情', icon: 'table', activeMenu: '/quantization/basedata/StockBasicList' }
+          },
+          {
             path: 'money_flow_list',
             name: 'quantization_money_flow_list',
             component: () => import('@/views/quantization/basedata/money_flow_list'),

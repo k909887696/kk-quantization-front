@@ -4,7 +4,24 @@
             <el-form :inline="true" label-width="110px" label-position="right">
                                         <el-row>
                         <el-form-item label="股票代码:">
-                            <el-input v-model="listQuery.tsCode" placeholder="股票代码" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
+                            <el-select
+                                v-model="listQuery.tsCode"
+                                filterable
+                                remote
+                                clearable
+                                :remote-method="searchStock"
+                                :loading="stockLoading"
+                                placeholder="输入代码或名称搜索"
+                                style="width: 300px;"
+                                class="filter-item"
+                            >
+                                <el-option
+                                    v-for="item in stockOptions"
+                                    :key="item.tsCode"
+                                    :label="item.tsCode + ' ' + (item.name || '')"
+                                    :value="item.tsCode"
+                                />
+                            </el-select>
                         </el-form-item>
                         <el-form-item label="交易日期:">
                             <el-date-picker v-model="listQuery.tradeDateStart" type="date" format="yyyyMMdd" value-format="yyyyMMdd" style="width: 150px;" placeholder="选择时间" /> -
@@ -187,6 +204,7 @@
 <script>
 // import { get_base_data_item_map } from '@/api/quantization/settings'
 import { getDailyPageList, deleteDailyById, insertDaily, updateDaily, getDailyDetails } from '@/api/quantization/DailyApi'
+import { getStockBasicPageList } from '@/api/quantization/StockBasicApi'
 import Pagination from '@/components/Pagination' // secondary package based on el-pagination
 import { parseTime, renderHeaderTip , addTime } from '@/utils/index.js'
 import waves from '@/directive/waves' // waves directive
@@ -205,6 +223,12 @@ export default {
           empty_tip: config.table_list_empty_tip,
           list: null,
           total: 0,
+          // 股票下拉搜索：来源于个股基本信息全量列表
+          stockOptions: [],
+          allStocks: [],
+          stockListLoaded: false,
+          stockLoading: false,
+          stockSearchSeq: 0,
           listQuery: {
       tsCode: undefined,
               tradeDateStart: listStart,
@@ -242,6 +266,49 @@ export default {
       this.getPageList()
   },
   methods: {
+      // 股票下拉搜索：首次展开时加载全部股票并缓存，之后本地按代码/名称/拼音过滤
+      searchStock(keyword) {
+          const kw = (keyword || '').trim().toLowerCase()
+          const apply = () => {
+              let list
+              if (!kw) {
+                  list = this.allStocks.slice(0, 100)
+              } else {
+                  list = this.allStocks.filter(item => {
+                      return (item.tsCode && item.tsCode.toLowerCase().includes(kw)) ||
+                          (item.name && item.name.toLowerCase().includes(kw)) ||
+                          (item.cnspell && item.cnspell.toLowerCase().includes(kw))
+                  }).slice(0, 100)
+              }
+              const options = list.map(item => ({ tsCode: item.tsCode, name: item.name || '' }))
+              // 已选中的股票始终保留在选项中，避免输入搜索时显示成编码
+              const current = this.allStocks.find(item => item.tsCode === this.listQuery.tsCode)
+              if (current && !options.some(option => option.tsCode === current.tsCode)) {
+                  options.unshift({ tsCode: current.tsCode, name: current.name || '' })
+              }
+              this.stockOptions = options
+          }
+          if (this.stockListLoaded) {
+              apply()
+              return
+          }
+          const seq = ++this.stockSearchSeq
+          this.stockLoading = true
+          getStockBasicPageList({ pageIndex: 1, pageSize: 10000 }, false, false).then(response => {
+              if (seq !== this.stockSearchSeq) {
+                  return
+              }
+              this.allStocks = response.data && response.data.result ? response.data.result : []
+              this.stockListLoaded = true
+              this.stockLoading = false
+              apply()
+          }).catch(() => {
+              if (seq !== this.stockSearchSeq) {
+                  return
+              }
+              this.stockLoading = false
+          })
+      },
       getPageList() { // 查询列表分页
           getDailyPageList(this.listQuery).then(response => {
               this.list = response.data === null ? [] : response.data.result

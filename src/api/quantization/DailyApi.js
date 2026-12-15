@@ -8,12 +8,13 @@ import request from '@/utils/request4View'
 import config from '@/config'
 
 // 查询个股日线行情列表分页
-export function getDailyPageList(params, isLoading) {
+export function getDailyPageList(params, isLoading, isPrompt) {
   return request({
     url: config.quantization_api_url + '/quantization/v/vapi/v1/VDaily/getDailyPageList',
     method: 'post',
     data: params,
-    isLoading
+    isLoading,
+    isPrompt
   })
 }
 // 删除个股日线行情

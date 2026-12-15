@@ -198,8 +198,11 @@
                             {{ scope.row.cnspell }}
                         </template>
                     </el-table-column>
-            <el-table-column label="" align="center" width="200" class-name="small-padding fixed-width" fixed="right">
+            <el-table-column label="" align="center" width="330" class-name="small-padding fixed-width" fixed="right">
                 <template slot-scope="{row}">
+                    <el-button type="primary" plain icon="el-icon-data-line" size="mini" @click="viewDaily(row)">
+                        查看日线行情
+                    </el-button>
                     <el-button type="primary" icon="el-icon-edit" size="mini" @click="editDataDialog(row)">
                         编辑
                     </el-button>
@@ -422,6 +425,14 @@ export default {
               this.list = response.data === null ? [] : response.data.result
               this.total = response.data === null ? 0 : response.data.totalCount
           })
+      },
+      // 查看日线行情：在新标签页打开通用日线行情页面，通过query传入ts股票代码
+      viewDaily(row) {
+          const routeData = this.$router.resolve({
+              path: '/quantization/basedata/DailyKline',
+              query: { tsCode: row.tsCode }
+          })
+          window.open(routeData.href, '_blank')
       },
       deleteData(row) {
           this.$confirm('此操作将永久删除该记录, 是否继续?', '提示', {

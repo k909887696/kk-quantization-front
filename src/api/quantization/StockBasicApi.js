@@ -8,12 +8,13 @@ import request from '@/utils/request4View'
 import config from '@/config'
 
 // 查询个股基本信息列表分页
-export function getStockBasicPageList(params, isLoading) {
+export function getStockBasicPageList(params, isLoading, isPrompt) {
   return request({
     url: config.quantization_api_url + '/quantization/v/vapi/v1/VStockBasic/getStockBasicPageList',
     method: 'post',
     data: params,
-    isLoading
+    isLoading,
+    isPrompt
   })
 }
 // 删除个股基本信息
@@ -44,11 +45,12 @@ export function updateStockBasic(params, isLoading) {
   })
 }
 // 获取个股基本信息详情
-export function getStockBasicDetails(params, isLoading) {
+export function getStockBasicDetails(params, isLoading, isPrompt) {
   return request({
     url: config.quantization_api_url + '/quantization/v/vapi/v1/VStockBasic/getStockBasicDetails',
     method: 'post',
     data: params,
-    isLoading
+    isLoading,
+    isPrompt
   })
 }
