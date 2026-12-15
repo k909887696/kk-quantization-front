@@ -58,6 +58,13 @@
     <!-- K线图 -->
     <div v-loading="loading" class="kline-chart-wrap">
       <div ref="chart" class="kline-chart" />
+      <!-- 中间副图指标切换：位于K线主图与副图之间的空隙左侧 -->
+      <div v-if="dailyList.length" class="kline-sub-indicator">
+        <span class="kline-indicator-label">指标</span>
+        <el-select v-model="indicator" size="mini" style="width: 110px;" @change="handleIndicatorChange">
+          <el-option v-for="item in indicatorOptions" :key="item.value" :label="item.label" :value="item.value" />
+        </el-select>
+      </div>
       <div v-if="dailyList.length" class="kline-ma-bar">
         <span v-if="hoverDate" class="kline-ma-date">{{ hoverDate }}</span>
         <span class="kline-ma-item kline-ma5">MA5: {{ formatMa(hoverMa.ma5) }}</span>
@@ -152,6 +159,8 @@ import * as echarts from 'echarts'
 // A股配色：涨红跌绿
 const UP_COLOR = '#ef232a'
 const DOWN_COLOR = '#14b143'
+// 副图指标线配色
+const SUB_COLORS = ['#5470c6', '#e6a23c', '#ee6666']
 
 // 生成最近N个月的日期范围（用于日期快捷选项）
 function buildRecentRange(months) {
@@ -188,8 +197,19 @@ export default {
       },
       chart: null,
       requestSeq: 0,
+      // 中间副图指标：KDJ / ROC / RSI
+      indicator: 'KDJ',
+      indicatorOptions: [
+        { label: 'KDJ', value: 'KDJ' },
+        { label: 'ROC', value: 'ROC' },
+        { label: 'RSI', value: 'RSI' }
+      ],
       // 鼠标所在位置的均线数据
       maValues: {},
+      // 当前副图指标的数值（用于悬浮框展示）
+      subIndicatorData: null,
+      // 副图指标金叉/死叉信息，key为交易日期
+      subCrossMap: {},
       // 均线交叉点信息，key为交易日期
       crossMap: {},
       hoverDate: '',
@@ -397,6 +417,8 @@ export default {
         this.chart.clear()
         this.maValues = {}
         this.crossMap = {}
+        this.subIndicatorData = null
+        this.subCrossMap = {}
         this.hoverDate = ''
         this.hoverMa = { ma5: null, ma10: null, ma20: null, ma60: null }
         return
@@ -408,6 +430,7 @@ export default {
         value: row.vol || 0,
         itemStyle: { color: (row.close || 0) >= (row.open || 0) ? UP_COLOR : DOWN_COLOR }
       }))
+      // 主图固定展示MA均线及金叉/死叉标记
       const ma5 = this.calcMA(5)
       const ma10 = this.calcMA(10)
       const ma20 = this.calcMA(20)
@@ -424,14 +447,204 @@ export default {
         crossMap[date] = (crossMap[date] || []).concat(cross60.map[date])
       })
       this.crossMap = crossMap
+      // 中间副图指标：KDJ / ROC / RSI
+      let subNames = []
+      let subValueArrays = []
+      if (this.indicator === 'ROC') {
+        const roc = this.calcROC(12, 6)
+        subNames = ['ROC', 'ROCMA']
+        subValueArrays = [roc.roc, roc.rocma]
+      } else if (this.indicator === 'RSI') {
+        const rsi = this.calcRSI([6, 12, 24])
+        subNames = rsi.names
+        subValueArrays = rsi.values
+      } else {
+        const kdj = this.calcKDJ()
+        subNames = ['K', 'D', 'J']
+        subValueArrays = [kdj.k, kdj.d, kdj.j]
+      }
+      this.subIndicatorData = { names: subNames, series: subValueArrays }
+      // 副图指标金叉/死叉：取指标的前两条线（K/D、ROC/ROCMA、RSI6/RSI12）计算交叉点
+      const subCross = this.calcCross(subValueArrays[0], subValueArrays[1], subNames[0] + '/' + subNames[1])
+      this.subCrossMap = subCross.map
       // 默认展示最新一天（升序排序后的最后一条）的均线数据
       this.updateHoverMa(this.dailyList.length - 1)
+      const mainXAxis = {
+        type: 'category',
+        data: dates,
+        boundaryGap: true,
+        axisLine: { lineStyle: { color: '#c0c4cc' }},
+        axisLabel: { color: '#606266' },
+        min: 'dataMin',
+        max: 'dataMax'
+      }
+      const hiddenXAxis = gridIndex => ({
+        type: 'category',
+        gridIndex: gridIndex,
+        data: dates,
+        boundaryGap: true,
+        axisLine: { lineStyle: { color: '#c0c4cc' }},
+        axisTick: { show: false },
+        axisLabel: { show: false },
+        min: 'dataMin',
+        max: 'dataMax'
+      })
+      const priceYAxis = {
+        scale: true,
+        splitLine: { lineStyle: { color: '#ebeef5' }},
+        axisLabel: { color: '#606266' }
+      }
+      const subYAxis = gridIndex => ({
+        gridIndex: gridIndex,
+        scale: true,
+        splitNumber: 2,
+        splitLine: { show: false },
+        axisLabel: { color: '#606266' }
+      })
+      // 三段布局：K线主图 / 指标副图 / 成交量
+      const grid = [
+        { left: 64, right: 24, top: 48, height: '38%' },
+        { left: 64, right: 24, top: '56%', height: '16%' },
+        { left: 64, right: 24, top: '77%', height: '10%' }
+      ]
+      const xAxis = [mainXAxis, hiddenXAxis(1), hiddenXAxis(2)]
+      const yAxis = [priceYAxis, subYAxis(1), subYAxis(2)]
+      const xAxisIndexes = [0, 1, 2]
+      const subSeries = subNames.map((name, index) => ({
+        name: name,
+        type: 'line',
+        xAxisIndex: 1,
+        yAxisIndex: 1,
+        data: subValueArrays[index],
+        smooth: true,
+        showSymbol: false,
+        lineStyle: { width: 1, color: SUB_COLORS[index] },
+        itemStyle: { color: SUB_COLORS[index] }
+      }))
+      const subCrossSeries = [
+        {
+          name: subNames[0] + '/' + subNames[1] + '金叉',
+          type: 'custom',
+          xAxisIndex: 1,
+          yAxisIndex: 1,
+          data: subCross.golden,
+          encode: { x: 0, y: 1 },
+          z: 10,
+          renderItem: (params, api) => this.renderCrossMarker(params, api, 'up', UP_COLOR)
+        },
+        {
+          name: subNames[0] + '/' + subNames[1] + '死叉',
+          type: 'custom',
+          xAxisIndex: 1,
+          yAxisIndex: 1,
+          data: subCross.death,
+          encode: { x: 0, y: 1 },
+          z: 10,
+          renderItem: (params, api) => this.renderCrossMarker(params, api, 'down', DOWN_COLOR)
+        }
+      ]
+      const series = [
+        {
+          name: '日K',
+          type: 'candlestick',
+          data: klineData,
+          itemStyle: {
+            color: UP_COLOR,
+            color0: DOWN_COLOR,
+            borderColor: UP_COLOR,
+            borderColor0: DOWN_COLOR
+          }
+        },
+        {
+          name: 'MA5',
+          type: 'line',
+          data: ma5,
+          smooth: true,
+          showSymbol: false,
+          lineStyle: { width: 1, color: '#5470c6' },
+          itemStyle: { color: '#5470c6' }
+        },
+        {
+          name: 'MA10',
+          type: 'line',
+          data: ma10,
+          smooth: true,
+          showSymbol: false,
+          lineStyle: { width: 1, color: '#91cc75' },
+          itemStyle: { color: '#91cc75' }
+        },
+        {
+          name: 'MA20',
+          type: 'line',
+          data: ma20,
+          smooth: true,
+          showSymbol: false,
+          lineStyle: { width: 1, color: '#fac858' },
+          itemStyle: { color: '#fac858' }
+        },
+        {
+          name: 'MA60',
+          type: 'line',
+          data: ma60,
+          smooth: true,
+          showSymbol: false,
+          lineStyle: { width: 1, color: '#ee6666' },
+          itemStyle: { color: '#ee6666' }
+        },
+        {
+          name: 'MA5/MA10金叉',
+          type: 'custom',
+          data: cross10.golden,
+          encode: { x: 0, y: 1 },
+          z: 10,
+          renderItem: (params, api) => this.renderCrossMarker(params, api, 'up', UP_COLOR)
+        },
+        {
+          name: 'MA5/MA10死叉',
+          type: 'custom',
+          data: cross10.death,
+          encode: { x: 0, y: 1 },
+          z: 10,
+          renderItem: (params, api) => this.renderCrossMarker(params, api, 'down', DOWN_COLOR)
+        },
+        {
+          name: 'MA5/MA60金叉',
+          type: 'custom',
+          data: cross60.golden,
+          encode: { x: 0, y: 1 },
+          z: 10,
+          renderItem: (params, api) => this.renderCrossMarker(params, api, 'up', UP_COLOR)
+        },
+        {
+          name: 'MA5/MA60死叉',
+          type: 'custom',
+          data: cross60.death,
+          encode: { x: 0, y: 1 },
+          z: 10,
+          renderItem: (params, api) => this.renderCrossMarker(params, api, 'down', DOWN_COLOR)
+        }
+      ].concat(subSeries).concat(subCrossSeries).concat([
+        {
+          name: '成交量',
+          type: 'bar',
+          xAxisIndex: 2,
+          yAxisIndex: 2,
+          data: volumeData
+        }
+      ])
       const option = {
         animation: false,
-        legend: {
-          data: ['日K', 'MA5', 'MA10', 'MA20', 'MA60'],
-          top: 4
-        },
+        legend: [
+          {
+            data: ['日K', 'MA5', 'MA10', 'MA20', 'MA60'],
+            top: 4
+          },
+          {
+            data: subNames,
+            top: '54%',
+            right: 24
+          }
+        ],
         tooltip: {
           trigger: 'axis',
           axisPointer: { type: 'cross' },
@@ -440,140 +653,20 @@ export default {
         axisPointer: {
           link: [{ xAxisIndex: 'all' }]
         },
-        grid: [
-          { left: 64, right: 24, top: 48, height: '54%' },
-          { left: 64, right: 24, top: '74%', height: '14%' }
-        ],
-        xAxis: [
-          {
-            type: 'category',
-            data: dates,
-            boundaryGap: true,
-            axisLine: { lineStyle: { color: '#c0c4cc' }},
-            axisLabel: { color: '#606266' },
-            min: 'dataMin',
-            max: 'dataMax'
-          },
-          {
-            type: 'category',
-            gridIndex: 1,
-            data: dates,
-            boundaryGap: true,
-            axisLine: { lineStyle: { color: '#c0c4cc' }},
-            axisTick: { show: false },
-            axisLabel: { show: false },
-            min: 'dataMin',
-            max: 'dataMax'
-          }
-        ],
-        yAxis: [
-          {
-            scale: true,
-            splitLine: { lineStyle: { color: '#ebeef5' }},
-            axisLabel: { color: '#606266' }
-          },
-          {
-            gridIndex: 1,
-            scale: true,
-            splitNumber: 2,
-            splitLine: { show: false },
-            axisLabel: { color: '#606266' }
-          }
-        ],
+        grid: grid,
+        xAxis: xAxis,
+        yAxis: yAxis,
         dataZoom: [
-          { type: 'inside', xAxisIndex: [0, 1], start: 0, end: 100 },
-          { type: 'slider', xAxisIndex: [0, 1], top: '90%', height: 18, start: 0, end: 100 }
+          { type: 'inside', xAxisIndex: xAxisIndexes, start: 0, end: 100 },
+          { type: 'slider', xAxisIndex: xAxisIndexes, top: '90%', height: 18, start: 0, end: 100 }
         ],
-        series: [
-          {
-            name: '日K',
-            type: 'candlestick',
-            data: klineData,
-            itemStyle: {
-              color: UP_COLOR,
-              color0: DOWN_COLOR,
-              borderColor: UP_COLOR,
-              borderColor0: DOWN_COLOR
-            }
-          },
-          {
-            name: 'MA5',
-            type: 'line',
-            data: ma5,
-            smooth: true,
-            showSymbol: false,
-            lineStyle: { width: 1, color: '#5470c6' },
-            itemStyle: { color: '#5470c6' }
-          },
-          {
-            name: 'MA10',
-            type: 'line',
-            data: ma10,
-            smooth: true,
-            showSymbol: false,
-            lineStyle: { width: 1, color: '#91cc75' },
-            itemStyle: { color: '#91cc75' }
-          },
-          {
-            name: 'MA20',
-            type: 'line',
-            data: ma20,
-            smooth: true,
-            showSymbol: false,
-            lineStyle: { width: 1, color: '#fac858' },
-            itemStyle: { color: '#fac858' }
-          },
-          {
-            name: 'MA60',
-            type: 'line',
-            data: ma60,
-            smooth: true,
-            showSymbol: false,
-            lineStyle: { width: 1, color: '#ee6666' },
-            itemStyle: { color: '#ee6666' }
-          },
-          {
-            name: '成交量',
-            type: 'bar',
-            xAxisIndex: 1,
-            yAxisIndex: 1,
-            data: volumeData
-          },
-          {
-            name: 'MA5/MA10金叉',
-            type: 'custom',
-            data: cross10.golden,
-            encode: { x: 0, y: 1 },
-            z: 10,
-            renderItem: (params, api) => this.renderCrossMarker(params, api, 'up', UP_COLOR)
-          },
-          {
-            name: 'MA5/MA10死叉',
-            type: 'custom',
-            data: cross10.death,
-            encode: { x: 0, y: 1 },
-            z: 10,
-            renderItem: (params, api) => this.renderCrossMarker(params, api, 'down', DOWN_COLOR)
-          },
-          {
-            name: 'MA5/MA60金叉',
-            type: 'custom',
-            data: cross60.golden,
-            encode: { x: 0, y: 1 },
-            z: 10,
-            renderItem: (params, api) => this.renderCrossMarker(params, api, 'up', UP_COLOR)
-          },
-          {
-            name: 'MA5/MA60死叉',
-            type: 'custom',
-            data: cross60.death,
-            encode: { x: 0, y: 1 },
-            z: 10,
-            renderItem: (params, api) => this.renderCrossMarker(params, api, 'down', DOWN_COLOR)
-          }
-        ]
+        series: series
       }
       this.chart.setOption(option, true)
+    },
+    // 切换中间副图指标后重绘图表
+    handleIndicatorChange() {
+      this.renderChart()
     },
     // 绘制均线交叉标记：底部小箭头 + 灰色虚线连接到交叉点
     renderCrossMarker(params, api, direction, color) {
@@ -665,6 +758,109 @@ export default {
       }
       return result
     },
+    // KDJ指标（9,3,3），K/D初始值50，J=3K-2D
+    calcKDJ() {
+      const kArr = []
+      const dArr = []
+      const jArr = []
+      let prevK = 50
+      let prevD = 50
+      for (let i = 0; i < this.dailyList.length; i++) {
+        const start = Math.max(0, i - 8)
+        let llv = null
+        let hhv = null
+        for (let j = start; j <= i; j++) {
+          const lowVal = Number(this.dailyList[j].low)
+          const highVal = Number(this.dailyList[j].high)
+          if (!isNaN(lowVal) && (llv === null || lowVal < llv)) {
+            llv = lowVal
+          }
+          if (!isNaN(highVal) && (hhv === null || highVal > hhv)) {
+            hhv = highVal
+          }
+        }
+        const closeVal = Number(this.dailyList[i].close)
+        let rsv = 50
+        if (!isNaN(closeVal) && llv !== null && hhv !== null && hhv !== llv) {
+          rsv = (closeVal - llv) / (hhv - llv) * 100
+        }
+        const k = prevK * 2 / 3 + rsv / 3
+        const d = prevD * 2 / 3 + k / 3
+        const jVal = 3 * k - 2 * d
+        prevK = k
+        prevD = d
+        kArr.push(Number(k.toFixed(2)))
+        dArr.push(Number(d.toFixed(2)))
+        jArr.push(Number(jVal.toFixed(2)))
+      }
+      return { k: kArr, d: dArr, j: jArr }
+    },
+    // ROC指标：ROC=(收盘-前N日收盘)/前N日收盘*100，ROCMA为ROC的M日简单均线
+    calcROC(period, maPeriod) {
+      const roc = []
+      for (let i = 0; i < this.dailyList.length; i++) {
+        if (i < period) {
+          roc.push(null)
+          continue
+        }
+        const closeVal = Number(this.dailyList[i].close)
+        const prevClose = Number(this.dailyList[i - period].close)
+        if (isNaN(closeVal) || isNaN(prevClose) || prevClose === 0) {
+          roc.push(null)
+          continue
+        }
+        roc.push(Number(((closeVal - prevClose) / prevClose * 100).toFixed(2)))
+      }
+      const rocma = []
+      for (let i = 0; i < roc.length; i++) {
+        if (i < maPeriod - 1) {
+          rocma.push(null)
+          continue
+        }
+        let sum = 0
+        let valid = true
+        for (let j = 0; j < maPeriod; j++) {
+          const val = roc[i - j]
+          if (val === null || val === undefined) {
+            valid = false
+            break
+          }
+          sum += val
+        }
+        rocma.push(valid ? Number((sum / maPeriod).toFixed(2)) : null)
+      }
+      return { roc: roc, rocma: rocma }
+    },
+    // RSI指标（SMA平滑），首日无涨跌数据补空
+    calcRSI(periods) {
+      const names = []
+      const values = []
+      periods.forEach(period => {
+        const arr = [null]
+        let avgUp = 0
+        let avgDown = 0
+        for (let i = 1; i < this.dailyList.length; i++) {
+          const closeVal = Number(this.dailyList[i].close)
+          const prevClose = Number(this.dailyList[i - 1].close)
+          const diff = (isNaN(closeVal) || isNaN(prevClose)) ? 0 : closeVal - prevClose
+          const up = diff > 0 ? diff : 0
+          const down = diff < 0 ? -diff : 0
+          if (i === 1) {
+            avgUp = up
+            avgDown = down
+          } else {
+            avgUp = (up + (period - 1) * avgUp) / period
+            avgDown = (down + (period - 1) * avgDown) / period
+          }
+          const total = avgUp + avgDown
+          const rsi = total === 0 ? 50 : avgUp / total * 100
+          arr.push(Number(rsi.toFixed(2)))
+        }
+        names.push('RSI' + period)
+        values.push(arr)
+      })
+      return { names: names, values: values }
+    },
     tooltipFormatter(params) {
       if (!params || !params.length) {
         return ''
@@ -687,6 +883,21 @@ export default {
       // 鼠标所在交易日存在均线交叉时，在悬浮框中提示金叉/死叉
       const crosses = this.crossMap[this.formatDate(row.tradeDate)] || []
       crosses.forEach(item => {
+        const crossColor = item.type === 'golden' ? UP_COLOR : DOWN_COLOR
+        lines.push(`<span style="color:${crossColor}">${item.text}</span>`)
+      })
+      // 中间副图指标数值
+      if (this.subIndicatorData) {
+        const index = this.dailyList.indexOf(row)
+        const subTexts = this.subIndicatorData.names.map((name, idx) => {
+          const arr = this.subIndicatorData.series[idx]
+          return `${name}：${this.formatValue(arr ? arr[index] : null)}`
+        })
+        lines.push(subTexts.join('&nbsp;&nbsp;&nbsp;'))
+      }
+      // 副图指标金叉/死叉提示
+      const subCrosses = this.subCrossMap[this.formatDate(row.tradeDate)] || []
+      subCrosses.forEach(item => {
         const crossColor = item.type === 'golden' ? UP_COLOR : DOWN_COLOR
         lines.push(`<span style="color:${crossColor}">${item.text}</span>`)
       })
@@ -814,6 +1025,19 @@ export default {
   justify-content: center;
   color: #909399;
   font-size: 14px;
+}
+.kline-sub-indicator {
+  position: absolute;
+  top: calc(38% + 70px);
+  left: 72px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+}
+.kline-indicator-label {
+  margin-right: 6px;
+  font-size: 13px;
+  color: #606266;
 }
 .kline-ma-bar {
   position: absolute;

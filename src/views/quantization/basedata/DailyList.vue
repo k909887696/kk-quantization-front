@@ -14,6 +14,7 @@
                                 placeholder="输入代码或名称搜索"
                                 style="width: 300px;"
                                 class="filter-item"
+                                @visible-change="handleStockVisible"
                             >
                                 <el-option
                                     v-for="item in stockOptions"
@@ -266,6 +267,12 @@ export default {
       this.getPageList()
   },
   methods: {
+      // 下拉框首次展开时加载全部股票，保证默认展示与搜索展示一致
+      handleStockVisible(visible) {
+          if (visible && !this.stockListLoaded) {
+              this.searchStock('')
+          }
+      },
       // 股票下拉搜索：首次展开时加载全部股票并缓存，之后本地按代码/名称/拼音过滤
       searchStock(keyword) {
           const kw = (keyword || '').trim().toLowerCase()
