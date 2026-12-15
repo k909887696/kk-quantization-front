@@ -5,6 +5,9 @@
     <breadcrumb class="breadcrumb-container" />
 
     <div class="right-menu">
+      <div class="right-menu-item hover-effect" title="交易日历" @click="openCalendar">
+        <i class="el-icon-date" />
+      </div>
       <el-dropdown class="avatar-container" trigger="click">
         <div class="avatar-wrapper">
           <img :src="avatar+'?imageView2/1/w/80/h/80'" class="user-avatar">
@@ -31,6 +34,10 @@
         </el-dropdown-menu>
       </el-dropdown>
     </div>
+
+    <el-dialog title="本月交易日历" :visible.sync="calendarVisible" width="900px" top="50px" :append-to-body="true">
+      <trade-calendar v-if="calendarVisible" :value="calendarMonth" :readonly="true" />
+    </el-dialog>
   </div>
 </template>
 
@@ -38,11 +45,19 @@
 import { mapGetters } from 'vuex'
 import Breadcrumb from '@/components/Breadcrumb'
 import Hamburger from '@/components/Hamburger'
+import TradeCalendar from '@/components/TradeCalendar'
 
 export default {
   components: {
     Breadcrumb,
-    Hamburger
+    Hamburger,
+    TradeCalendar
+  },
+  data() {
+    return {
+      calendarVisible: false,
+      calendarMonth: new Date()
+    }
   },
   computed: {
     ...mapGetters([
@@ -52,6 +67,10 @@ export default {
     ])
   },
   methods: {
+    openCalendar() {
+      this.calendarMonth = new Date()
+      this.calendarVisible = true
+    },
     toggleSideBar() {
       this.$store.dispatch('app/toggleSideBar')
     },

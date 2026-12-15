@@ -198,9 +198,9 @@ export default {
 
   },
   data() {
-    const listStart = parseTime(addTime(new Date(), -1, 'month'), '{y}{m}') +'01'
+    // 默认查询最近7天交易日期
+    const listStart = parseTime(addTime(new Date(), -7, 'day'), '{y}{m}{d}')
     const listEnd = parseTime(new Date(), '{y}{m}{d}')
-    console.log('listStart:', listStart,listEnd)
       return {
           empty_tip: config.table_list_empty_tip,
           list: null,

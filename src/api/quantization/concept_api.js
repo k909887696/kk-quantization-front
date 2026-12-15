@@ -10,7 +10,7 @@ import config from '@/config'
 // 查询列表分页
 export function get_concept_page_list(params, isLoading) {
   return request({
-    url: config.quantization_api_url + '/quantization/api/v1/concept/get_concept_page_list',
+    url: config.quantization_api_url + '/quantization/v/vapi/v1/VConcept/getConceptPageList',
     method: 'post',
     data: params,
     isLoading
@@ -19,7 +19,7 @@ export function get_concept_page_list(params, isLoading) {
 // 删除
 export function deleteById(params, isLoading) {
   return request({
-    url: config.quantization_api_url + '/quantization/api/v1/concept/delete_by_id',
+    url: config.quantization_api_url + '/quantization/v/vapi/v1/VConcept/deleteConceptById',
     method: 'post',
     data: params,
     isLoading
@@ -28,7 +28,7 @@ export function deleteById(params, isLoading) {
 // 插入
 export function insert(params, isLoading) {
   return request({
-    url: config.quantization_api_url + '/quantization/api/v1/concept/insert',
+    url: config.quantization_api_url + '/quantization/v/vapi/v1/VConcept/insertConcept',
     method: 'post',
     data: params,
     isLoading
@@ -37,7 +37,7 @@ export function insert(params, isLoading) {
 // 更新
 export function update(params, isLoading) {
   return request({
-    url: config.quantization_api_url + '/quantization/api/v1/concept/update',
+    url: config.quantization_api_url + '/quantization/v/vapi/v1/VConcept/updateConcept',
     method: 'post',
     data: params,
     isLoading
@@ -46,7 +46,7 @@ export function update(params, isLoading) {
 // 获取详情
 export function get_details(params, isLoading) {
   return request({
-    url: config.quantization_api_url + '/quantization/api/v1/concept/get_details',
+    url: config.quantization_api_url + '/quantization/v/vapi/v1/VConcept/getConceptDetails',
     method: 'post',
     data: params,
     isLoading

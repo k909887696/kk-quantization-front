@@ -1,64 +1,104 @@
 <template>
     <div class="app-container">
         <div class="filter-container">
-            <el-form :inline="true" label-width="110px" label-position="right">
-                                        <el-row>
-                        <el-form-item label="ts股票代码:">
-                            <el-input v-model="listQuery.tsCode" placeholder="ts股票代码" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
+            <el-form :model="listQuery" label-width="90px" label-position="right">
+                <el-row :gutter="20">
+                    <el-col :span="8">
+                        <el-form-item label="TS代码">
+                            <el-input v-model="listQuery.tsCode" placeholder="TS股票代码" style="width: 100%;" @keyup.enter.native="handleFilter" />
                         </el-form-item>
-                        <el-form-item label="股票代码:">
-                            <el-input v-model="listQuery.symbol" placeholder="股票代码" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
+                    </el-col>
+                    <el-col :span="8">
+                        <el-form-item label="股票代码">
+                            <el-input v-model="listQuery.symbol" placeholder="股票代码" style="width: 100%;" @keyup.enter.native="handleFilter" />
                         </el-form-item>
-                        <el-form-item label="股票名称:">
-                            <el-input v-model="listQuery.name" placeholder="股票名称" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
+                    </el-col>
+                    <el-col :span="8">
+                        <el-form-item label="股票名称">
+                            <el-input v-model="listQuery.name" placeholder="股票名称" style="width: 100%;" @keyup.enter.native="handleFilter" />
                         </el-form-item>
-                        </el-row>
-                        <el-row>
-                        <el-form-item label="地域:">
-                            <el-input v-model="listQuery.area" placeholder="地域" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
+                    </el-col>
+                </el-row>
+                <el-row :gutter="20">
+                    <el-col :span="8">
+                        <el-form-item label="地域">
+                            <el-input v-model="listQuery.area" placeholder="地域" style="width: 100%;" @keyup.enter.native="handleFilter" />
                         </el-form-item>
-                        <el-form-item label="所属行业:">
-                            <el-input v-model="listQuery.industry" placeholder="所属行业" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
+                    </el-col>
+                    <el-col :span="8">
+                        <el-form-item label="所属行业">
+                            <el-input v-model="listQuery.industry" placeholder="所属行业" style="width: 100%;" @keyup.enter.native="handleFilter" />
                         </el-form-item>
-                        <el-form-item label="股票全称:">
-                            <el-input v-model="listQuery.fullname" placeholder="股票全称" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
+                    </el-col>
+                    <el-col :span="8">
+                        <el-form-item label="股票全称">
+                            <el-input v-model="listQuery.fullname" placeholder="股票全称" style="width: 100%;" @keyup.enter.native="handleFilter" />
                         </el-form-item>
-                        </el-row>
-                        <el-row>
-                        <el-form-item label="英文全称:">
-                            <el-input v-model="listQuery.enname" placeholder="英文全称" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
+                    </el-col>
+                </el-row>
+                <el-row :gutter="20">
+                    <el-col :span="8">
+                        <el-form-item label="英文全称">
+                            <el-input v-model="listQuery.enname" placeholder="英文全称" style="width: 100%;" @keyup.enter.native="handleFilter" />
                         </el-form-item>
-                        <el-form-item label="市场类型（主板/创业板/科创板/CDR）:">
-                            <el-input v-model="listQuery.market" placeholder="市场类型（主板/创业板/科创板/CDR）" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
+                    </el-col>
+                    <el-col :span="8">
+                        <el-form-item label="市场类型">
+                            <el-select v-model="listQuery.market" placeholder="全部" clearable style="width: 100%;">
+                                <el-option v-for="item in marketOptions" :key="item.value" :label="item.label" :value="item.value" />
+                            </el-select>
                         </el-form-item>
-                        <el-form-item label="交易所代码:">
-                            <el-input v-model="listQuery.exchange" placeholder="交易所代码" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
+                    </el-col>
+                    <el-col :span="8">
+                        <el-form-item label="交易所">
+                            <el-select v-model="listQuery.exchange" placeholder="全部" clearable style="width: 100%;">
+                                <el-option v-for="item in exchangeOptions" :key="item.value" :label="item.label" :value="item.value" />
+                            </el-select>
                         </el-form-item>
-                        </el-row>
-                        <el-row>
-                        <el-form-item label="交易货币:">
-                            <el-input v-model="listQuery.currType" placeholder="交易货币" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
+                    </el-col>
+                </el-row>
+                <el-row :gutter="20">
+                    <el-col :span="8">
+                        <el-form-item label="交易货币">
+                            <el-input v-model="listQuery.currType" placeholder="交易货币" style="width: 100%;" @keyup.enter.native="handleFilter" />
                         </el-form-item>
-                        <el-form-item label="上市状态 L上市 D退市 P暂停上市:">
-                            <el-input v-model="listQuery.listStatus" placeholder="上市状态 L上市 D退市 P暂停上市" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
+                    </el-col>
+                    <el-col :span="8">
+                        <el-form-item label="上市状态">
+                            <el-select v-model="listQuery.listStatus" placeholder="全部" clearable style="width: 100%;">
+                                <el-option v-for="item in listStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
+                            </el-select>
                         </el-form-item>
-                        <el-form-item label="上市日期:">
-                            <el-date-picker v-model="listQuery.listDateStart" type="date" format="yyyyMMdd" value-format="yyyyMMdd" style="width: 150px;" placeholder="选择时间" /> -
-                            <el-date-picker v-model="listQuery.listDateEnd" type="date" format="yyyyMMdd" value-format="yyyyMMdd" style="width: 150px;" placeholder="选择时间" />
+                    </el-col>
+                    <el-col :span="8">
+                        <el-form-item label="沪深港通">
+                            <el-select v-model="listQuery.isHs" placeholder="全部" clearable style="width: 100%;">
+                                <el-option v-for="item in isHsOptions" :key="item.value" :label="item.label" :value="item.value" />
+                            </el-select>
                         </el-form-item>
-                        </el-row>
-                        <el-row>
-                        <el-form-item label="退市日期:">
-                            <el-date-picker v-model="listQuery.delistDateStart" type="date" format="yyyyMMdd" value-format="yyyyMMdd" style="width: 150px;" placeholder="选择时间" /> -
-                            <el-date-picker v-model="listQuery.delistDateEnd" type="date" format="yyyyMMdd" value-format="yyyyMMdd" style="width: 150px;" placeholder="选择时间" />
+                    </el-col>
+                </el-row>
+                <el-row :gutter="20">
+                    <el-col :span="8">
+                        <el-form-item label="上市日期">
+                            <el-date-picker v-model="listQuery.listDateStart" type="date" format="yyyyMMdd" value-format="yyyyMMdd" style="width: calc(50% - 12px);" placeholder="开始日期" />
+                            <span class="date-sep">-</span>
+                            <el-date-picker v-model="listQuery.listDateEnd" type="date" format="yyyyMMdd" value-format="yyyyMMdd" style="width: calc(50% - 12px);" placeholder="结束日期" />
                         </el-form-item>
-                        <el-form-item label="是否沪深港通标的，N否 H沪股通 S深股通:">
-                            <el-input v-model="listQuery.isHs" placeholder="是否沪深港通标的，N否 H沪股通 S深股通" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
+                    </el-col>
+                    <el-col :span="8">
+                        <el-form-item label="退市日期">
+                            <el-date-picker v-model="listQuery.delistDateStart" type="date" format="yyyyMMdd" value-format="yyyyMMdd" style="width: calc(50% - 12px);" placeholder="开始日期" />
+                            <span class="date-sep">-</span>
+                            <el-date-picker v-model="listQuery.delistDateEnd" type="date" format="yyyyMMdd" value-format="yyyyMMdd" style="width: calc(50% - 12px);" placeholder="结束日期" />
                         </el-form-item>
-                        <el-form-item label="拼音缩写:">
-                            <el-input v-model="listQuery.cnspell" placeholder="拼音缩写" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
+                    </el-col>
+                    <el-col :span="8">
+                        <el-form-item label="拼音缩写">
+                            <el-input v-model="listQuery.cnspell" placeholder="拼音缩写" style="width: 100%;" @keyup.enter.native="handleFilter" />
                         </el-form-item>
-                        </el-row>
+                    </el-col>
+                </el-row>
                 <el-row justify="center" type="flex">
                     <el-button v-waves class="filter-item" type="primary" icon="el-icon-search" @click="getPageList">
                         查询
@@ -170,54 +210,107 @@
             </el-table-column>
         </el-table>
         <pagination v-show="total>0" :total="total" :page.sync="listQuery.pageIndex" :limit.sync="listQuery.pageSize" @pagination="getPageList" />
-        <el-dialog title="个股基本信息编辑" :visible.sync="dialogFormVisible" :close-on-click-modal="false" top="50px">
-            <el-form ref="dataForm" class="edit-info-form" :model="temp" label-position="right" label-width="110px" style="width: 400px; margin-left:50px;">
-                        <el-form-item label="ts股票代码" prop="type">
-                            <el-input v-model="temp.tsCode" readonly disabled placeholder="ts股票代码"/>
+        <el-dialog title="个股基本信息编辑" :visible.sync="dialogFormVisible" :close-on-click-modal="false" top="50px" width="900px">
+            <el-form ref="dataForm" class="edit-info-form" :model="temp" label-position="right" label-width="90px">
+                <el-row :gutter="20">
+                    <el-col :span="12">
+                        <el-form-item label="TS代码" prop="tsCode">
+                            <el-input v-model="temp.tsCode" placeholder="TS股票代码" />
                         </el-form-item>
-                        <el-form-item label="股票代码" prop="type">
-                            <el-input v-model="temp.symbol"  placeholder="股票代码" />
+                    </el-col>
+                    <el-col :span="12">
+                        <el-form-item label="股票代码" prop="symbol">
+                            <el-input v-model="temp.symbol" placeholder="股票代码" />
                         </el-form-item>
-                        <el-form-item label="股票名称" prop="type">
-                            <el-input v-model="temp.name"  placeholder="股票名称" />
+                    </el-col>
+                </el-row>
+                <el-row :gutter="20">
+                    <el-col :span="12">
+                        <el-form-item label="股票名称" prop="name">
+                            <el-input v-model="temp.name" placeholder="股票名称" />
                         </el-form-item>
-                        <el-form-item label="地域" prop="type">
-                            <el-input v-model="temp.area"  placeholder="地域" />
+                    </el-col>
+                    <el-col :span="12">
+                        <el-form-item label="拼音缩写" prop="cnspell">
+                            <el-input v-model="temp.cnspell" placeholder="拼音缩写" />
                         </el-form-item>
-                        <el-form-item label="所属行业" prop="type">
-                            <el-input v-model="temp.industry"  placeholder="所属行业" />
+                    </el-col>
+                </el-row>
+                <el-row :gutter="20">
+                    <el-col :span="12">
+                        <el-form-item label="地域" prop="area">
+                            <el-input v-model="temp.area" placeholder="地域" />
                         </el-form-item>
-                        <el-form-item label="股票全称" prop="type">
-                            <el-input v-model="temp.fullname"  placeholder="股票全称" />
+                    </el-col>
+                    <el-col :span="12">
+                        <el-form-item label="所属行业" prop="industry">
+                            <el-input v-model="temp.industry" placeholder="所属行业" />
                         </el-form-item>
-                        <el-form-item label="英文全称" prop="type">
-                            <el-input v-model="temp.enname"  placeholder="英文全称" />
+                    </el-col>
+                </el-row>
+                <el-row :gutter="20">
+                    <el-col :span="12">
+                        <el-form-item label="股票全称" prop="fullname">
+                            <el-input v-model="temp.fullname" placeholder="股票全称" />
                         </el-form-item>
-                        <el-form-item label="市场类型（主板/创业板/科创板/CDR）" prop="type">
-                            <el-input v-model="temp.market"  placeholder="市场类型（主板/创业板/科创板/CDR）" />
+                    </el-col>
+                    <el-col :span="12">
+                        <el-form-item label="英文全称" prop="enname">
+                            <el-input v-model="temp.enname" placeholder="英文全称" />
                         </el-form-item>
-                        <el-form-item label="交易所代码" prop="type">
-                            <el-input v-model="temp.exchange"  placeholder="交易所代码" />
+                    </el-col>
+                </el-row>
+                <el-row :gutter="20">
+                    <el-col :span="12">
+                        <el-form-item label="市场类型" prop="market">
+                            <el-select v-model="temp.market" placeholder="请选择" clearable style="width: 100%;">
+                                <el-option v-for="item in marketOptions" :key="item.value" :label="item.label" :value="item.value" />
+                            </el-select>
                         </el-form-item>
-                        <el-form-item label="交易货币" prop="type">
-                            <el-input v-model="temp.currType"  placeholder="交易货币" />
+                    </el-col>
+                    <el-col :span="12">
+                        <el-form-item label="交易所" prop="exchange">
+                            <el-select v-model="temp.exchange" placeholder="请选择" clearable style="width: 100%;">
+                                <el-option v-for="item in exchangeOptions" :key="item.value" :label="item.label" :value="item.value" />
+                            </el-select>
                         </el-form-item>
-                        <el-form-item label="上市状态 L上市 D退市 P暂停上市" prop="type">
-                            <el-input v-model="temp.listStatus"  placeholder="上市状态 L上市 D退市 P暂停上市" />
+                    </el-col>
+                </el-row>
+                <el-row :gutter="20">
+                    <el-col :span="12">
+                        <el-form-item label="交易货币" prop="currType">
+                            <el-input v-model="temp.currType" placeholder="交易货币" />
                         </el-form-item>
-                        <el-form-item label="上市日期" prop="type">
-                            <el-date-picker v-model="temp.listDate" type="date" format="yyyyMMdd" value-format="yyyyMMdd" placeholder="选择时间" />
+                    </el-col>
+                    <el-col :span="12">
+                        <el-form-item label="上市状态" prop="listStatus">
+                            <el-select v-model="temp.listStatus" placeholder="请选择" clearable style="width: 100%;">
+                                <el-option v-for="item in listStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
+                            </el-select>
                         </el-form-item>
-                        <el-form-item label="退市日期" prop="type">
-                            <el-date-picker v-model="temp.delistDate" type="date" format="yyyyMMdd" value-format="yyyyMMdd" placeholder="选择时间" />
+                    </el-col>
+                </el-row>
+                <el-row :gutter="20">
+                    <el-col :span="12">
+                        <el-form-item label="上市日期" prop="listDate">
+                            <el-date-picker v-model="temp.listDate" type="date" format="yyyyMMdd" value-format="yyyyMMdd" placeholder="选择日期" style="width: 100%;" />
                         </el-form-item>
-                        <el-form-item label="是否沪深港通标的，N否 H沪股通 S深股通" prop="type">
-                            <el-input v-model="temp.isHs"  placeholder="是否沪深港通标的，N否 H沪股通 S深股通" />
+                    </el-col>
+                    <el-col :span="12">
+                        <el-form-item label="退市日期" prop="delistDate">
+                            <el-date-picker v-model="temp.delistDate" type="date" format="yyyyMMdd" value-format="yyyyMMdd" placeholder="选择日期" style="width: 100%;" />
                         </el-form-item>
-                        <el-form-item label="拼音缩写" prop="type">
-                            <el-input v-model="temp.cnspell"  placeholder="拼音缩写" />
+                    </el-col>
+                </el-row>
+                <el-row :gutter="20">
+                    <el-col :span="12">
+                        <el-form-item label="沪深港通" prop="isHs">
+                            <el-select v-model="temp.isHs" placeholder="请选择" clearable style="width: 100%;">
+                                <el-option v-for="item in isHsOptions" :key="item.value" :label="item.label" :value="item.value" />
+                            </el-select>
                         </el-form-item>
-
+                    </el-col>
+                </el-row>
             </el-form>
             <div slot="footer" class="dialog-footer">
                 <el-button @click="dialogFormVisible = false">
@@ -238,6 +331,29 @@ import Pagination from '@/components/Pagination' // secondary package based on e
 import { parseTime, renderHeaderTip } from '@/utils/index.js'
 import waves from '@/directive/waves' // waves directive
 import config from '@/config'
+
+// 枚举选项：市场类型 / 交易所 / 上市状态 / 沪深港通标的
+const MARKET_OPTIONS = [
+  { value: '主板', label: '主板' },
+  { value: '创业板', label: '创业板' },
+  { value: '科创板', label: '科创板' },
+  { value: 'CDR', label: 'CDR' }
+]
+const EXCHANGE_OPTIONS = [
+  { value: 'SSE', label: 'SSE 上交所' },
+  { value: 'SZSE', label: 'SZSE 深交所' }
+]
+const LIST_STATUS_OPTIONS = [
+  { value: 'L', label: 'L 上市' },
+  { value: 'D', label: 'D 退市' },
+  { value: 'P', label: 'P 暂停上市' }
+]
+const IS_HS_OPTIONS = [
+  { value: 'N', label: 'N 否' },
+  { value: 'H', label: 'H 沪股通' },
+  { value: 'S', label: 'S 深股通' }
+]
+
 export default {
   components: { Pagination },
   directives: { waves },
@@ -250,6 +366,10 @@ export default {
           empty_tip: config.table_list_empty_tip,
           list: null,
           total: 0,
+          marketOptions: MARKET_OPTIONS,
+          exchangeOptions: EXCHANGE_OPTIONS,
+          listStatusOptions: LIST_STATUS_OPTIONS,
+          isHsOptions: IS_HS_OPTIONS,
           listQuery: {
             tsCode: undefined,
             symbol: undefined,
@@ -350,3 +470,12 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.date-sep {
+  display: inline-block;
+  width: 20px;
+  text-align: center;
+  color: #909399;
+}
+</style>

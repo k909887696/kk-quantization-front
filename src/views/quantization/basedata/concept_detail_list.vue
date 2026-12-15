@@ -1,151 +1,194 @@
 <template>
-    <div class="app-container">
-        <div class="filter-container">
-            <el-form :inline="true" label-width="110px" label-position="right">
-                                <el-row>
-                    <el-form-item label="概念编号:">
-                         <el-input v-model="listQuery.conceptId" placeholder="概念编号" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
-                    </el-form-item>
-                    <el-form-item label="概念名称:">
-                         <el-input v-model="listQuery.conceptName" placeholder="概念名称" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
-                    </el-form-item>
-                    <el-form-item label="股票编号:">
-                         <el-input v-model="listQuery.tsCode" placeholder="股票编号" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
-                    </el-form-item>
-                    <el-form-item label="股票名称:">
-                         <el-input v-model="listQuery.name" placeholder="股票名称" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
-                    </el-form-item>
-                </el-row>
-                <el-row>
-                    <el-form-item label="加入日期:">
-                        <el-date-picker v-model="listQuery.inDateStart" type="date" format="yyyyMMdd" value-format="yyyyMMdd" style="width: 150px;" placeholder="选择时间" /> -
-                        <el-date-picker v-model="listQuery.inDateEnd" type="date" format="yyyyMMdd" value-format="yyyyMMdd" style="width: 150px;" placeholder="选择时间" />
-                    </el-form-item>
-                    <el-form-item label="剔除日期:">
-                        <el-date-picker v-model="listQuery.outDateStart" type="date" format="yyyyMMdd" value-format="yyyyMMdd" style="width: 150px;" placeholder="选择时间" /> -
-                        <el-date-picker v-model="listQuery.outDateEnd" type="date" format="yyyyMMdd" value-format="yyyyMMdd" style="width: 150px;" placeholder="选择时间" />
-                    </el-form-item>
-                    <el-form-item label="股票代码:">
-                         <el-input v-model="listQuery.symbol" placeholder="股票代码" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
-                    </el-form-item>
-                    <el-form-item label="权重:">
-                         <el-input v-model="listQuery.weight" placeholder="权重" style="width: 300px;" class="filter-item" @keyup.enter.native="handleFilter" />
-                    </el-form-item>
-                </el-row>
-                <el-row justify="center" type="flex">
-                    <el-button v-waves class="filter-item" type="primary" icon="el-icon-search" @click="getPageList">
-                        查询
-                    </el-button>
-                    <el-button class="filter-item" style="margin-left: 10px;" type="primary" icon="el-icon-edit" @click="addDataDialog">
-                        添加
-                    </el-button>
-                    <el-button v-waves class="filter-item" type="primary" icon="el-icon-download" @click="getPageList">
-                        导出
-                    </el-button>
-                </el-row>
-            </el-form>
-        </div>
-        <el-table
-                :data="list"
-                element-loading-text="Loading"
-                border
-                fit
-                highlight-current-row
-                style="width: 100%;"
-        >
-            <template slot="empty">
-                {{ empty_tip }}
-            </template>
-            <el-table-column align="center" label="概念编号" width="150">
-                <template slot-scope="scope">
-                    {{ scope.row.conceptId }}
-                </template>
-            </el-table-column>
-            <el-table-column align="center" label="概念名称" width="150">
-                 <template slot-scope="scope">
-                     {{ scope.row.conceptName }}
-                 </template>
-            </el-table-column>
-            <el-table-column align="center" label="股票编号" width="150">
-                <template slot-scope="scope">
-                    {{ scope.row.tsCode }}
-                </template>
-            </el-table-column>
-            <el-table-column align="center" label="股票名称" >
-                 <template slot-scope="scope">
-                     {{ scope.row.name }}
-                 </template>
-            </el-table-column>
-            <el-table-column align="center" label="加入日期" width="150">
-                 <template slot-scope="scope">
-                     {{ scope.row.inDate }}
-                 </template>
-            </el-table-column>
-            <el-table-column align="center" label="剔除日期" width="150">
-                 <template slot-scope="scope">
-                     {{ scope.row.outDate }}
-                 </template>
-            </el-table-column>
-            <el-table-column align="center" label="股票代码" width="150">
-                 <template slot-scope="scope">
-                     {{ scope.row.symbol }}
-                 </template>
-            </el-table-column>
-            <el-table-column align="center" label="权重" width="150">
-                 <template slot-scope="scope">
-                     {{ scope.row.weight }}
-                 </template>
-            </el-table-column>
-            <el-table-column label="" align="center" width="200" class-name="small-padding fixed-width" fixed="right">
-                <template slot-scope="{row}">
-                    <el-button type="primary" icon="el-icon-edit" size="mini" @click="editDataDialog(row)">
-                        编辑
-                    </el-button>
-                    <el-button type="danger" icon="el-icon-delete" size="mini" @click="deleteData(row)">
-                        删除
-                    </el-button>
-                </template>
-            </el-table-column>
-        </el-table>
-        <pagination v-show="total>0" :total="total" :page.sync="listQuery.pageIndex" :limit.sync="listQuery.pageSize" @pagination="getPageList" />
-        <el-dialog title="概念明细编辑" :visible.sync="dialogFormVisible" :close-on-click-modal="false" top="50px">
-            <el-form ref="dataForm" class="edit-info-form" :model="temp" label-position="right" label-width="110px" style="width: 400px; margin-left:50px;">
-                <el-form-item label="概念编号" prop="type">
-                    <el-input v-model="temp.conceptId" readonly disabled placeholder="概念编号"/>
-                </el-form-item>
-                <el-form-item label="概念名称" prop="type">
-                     <el-input v-model="temp.conceptName"  placeholder="概念名称" />
-                </el-form-item>
-                <el-form-item label="股票编号" prop="type">
-                    <el-input v-model="temp.tsCode" readonly disabled placeholder="股票编号"/>
-                </el-form-item>
-                <el-form-item label="股票名称" prop="type">
-                     <el-input v-model="temp.name"  placeholder="股票名称" />
-                </el-form-item>
-                <el-form-item label="加入日期" prop="type">
-                    <el-date-picker v-model="temp.inDate" type="date" format="yyyyMMdd" value-format="yyyyMMdd" placeholder="选择时间" />
-                </el-form-item>
-                <el-form-item label="剔除日期" prop="type">
-                    <el-date-picker v-model="temp.outDate" type="date" format="yyyyMMdd" value-format="yyyyMMdd" placeholder="选择时间" />
-                </el-form-item>
-                <el-form-item label="股票代码" prop="type">
-                     <el-input v-model="temp.symbol"  placeholder="股票代码" />
-                </el-form-item>
-                <el-form-item label="权重" prop="type">
-                     <el-input v-model="temp.weight"  placeholder="权重" />
-                </el-form-item>
-
-            </el-form>
-            <div slot="footer" class="dialog-footer">
-                <el-button @click="dialogFormVisible = false">
-                    取消
-                </el-button>
-                <el-button type="primary" @click="dialogStatus==='insert'?addData():updateData()">
-                    确定
-                </el-button>
-            </div>
-        </el-dialog>
+  <div class="app-container">
+    <div class="filter-container">
+      <el-form :model="listQuery" label-width="100px" label-position="right">
+        <el-row :gutter="20">
+          <el-col :span="8">
+            <el-form-item label="概念编号">
+              <el-input v-model="listQuery.conceptId" placeholder="概念编号" style="width: 100%;" @keyup.enter.native="getPageList" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="概念名称">
+              <el-input v-model="listQuery.conceptName" placeholder="概念名称" style="width: 100%;" @keyup.enter.native="getPageList" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="股票编号">
+              <el-input v-model="listQuery.tsCode" placeholder="股票编号" style="width: 100%;" @keyup.enter.native="getPageList" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="8">
+            <el-form-item label="股票名称">
+              <el-input v-model="listQuery.name" placeholder="股票名称" style="width: 100%;" @keyup.enter.native="getPageList" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="股票代码">
+              <el-input v-model="listQuery.symbol" placeholder="股票代码" style="width: 100%;" @keyup.enter.native="getPageList" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="权重">
+              <el-input v-model="listQuery.weight" placeholder="权重" style="width: 100%;" @keyup.enter.native="getPageList" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="加入日期">
+              <el-date-picker v-model="listQuery.inDateStart" type="date" format="yyyyMMdd" value-format="yyyyMMdd" style="width: calc(50% - 12px);" placeholder="开始日期" />
+              <span class="date-sep">-</span>
+              <el-date-picker v-model="listQuery.inDateEnd" type="date" format="yyyyMMdd" value-format="yyyyMMdd" style="width: calc(50% - 12px);" placeholder="结束日期" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="剔除日期">
+              <el-date-picker v-model="listQuery.outDateStart" type="date" format="yyyyMMdd" value-format="yyyyMMdd" style="width: calc(50% - 12px);" placeholder="开始日期" />
+              <span class="date-sep">-</span>
+              <el-date-picker v-model="listQuery.outDateEnd" type="date" format="yyyyMMdd" value-format="yyyyMMdd" style="width: calc(50% - 12px);" placeholder="结束日期" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row justify="center" type="flex">
+          <el-button v-waves class="filter-item" type="primary" icon="el-icon-search" @click="getPageList">
+            查询
+          </el-button>
+          <el-button class="filter-item" style="margin-left: 10px;" type="primary" icon="el-icon-edit" @click="addDataDialog">
+            添加
+          </el-button>
+          <el-button v-waves class="filter-item" type="primary" icon="el-icon-download" @click="getPageList">
+            导出
+          </el-button>
+        </el-row>
+      </el-form>
     </div>
+    <el-table
+      :data="list"
+      element-loading-text="Loading"
+      border
+      fit
+      highlight-current-row
+      style="width: 100%;"
+    >
+      <template slot="empty">
+        {{ empty_tip }}
+      </template>
+      <el-table-column align="center" label="概念编号" width="150">
+        <template slot-scope="scope">
+          {{ scope.row.conceptId }}
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="概念名称" width="150">
+        <template slot-scope="scope">
+          {{ scope.row.conceptName }}
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="股票编号" width="150">
+        <template slot-scope="scope">
+          {{ scope.row.tsCode }}
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="股票名称">
+        <template slot-scope="scope">
+          {{ scope.row.name }}
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="加入日期" width="150">
+        <template slot-scope="scope">
+          {{ scope.row.inDate }}
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="剔除日期" width="150">
+        <template slot-scope="scope">
+          {{ scope.row.outDate }}
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="股票代码" width="150">
+        <template slot-scope="scope">
+          {{ scope.row.symbol }}
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="权重" width="120">
+        <template slot-scope="scope">
+          {{ scope.row.weight }}
+        </template>
+      </el-table-column>
+      <el-table-column label="" align="center" width="200" class-name="small-padding fixed-width" fixed="right">
+        <template slot-scope="{row}">
+          <el-button type="primary" icon="el-icon-edit" size="mini" @click="editDataDialog(row)">
+            编辑
+          </el-button>
+          <el-button type="danger" icon="el-icon-delete" size="mini" @click="deleteData(row)">
+            删除
+          </el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+    <pagination v-show="total>0" :total="total" :page.sync="listQuery.pageIndex" :limit.sync="listQuery.pageSize" @pagination="getPageList" />
+    <el-dialog title="概念明细编辑" :visible.sync="dialogFormVisible" :close-on-click-modal="false" top="50px" width="900px">
+      <el-form ref="dataForm" class="edit-info-form" :model="temp" label-position="right" label-width="110px">
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="概念编号" prop="conceptId">
+              <el-input v-model="temp.conceptId" placeholder="概念编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="概念名称" prop="conceptName">
+              <el-input v-model="temp.conceptName" placeholder="概念名称" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="股票编号" prop="tsCode">
+              <el-input v-model="temp.tsCode" placeholder="股票编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="股票名称" prop="name">
+              <el-input v-model="temp.name" placeholder="股票名称" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="加入日期" prop="inDate">
+              <el-date-picker v-model="temp.inDate" type="date" format="yyyyMMdd" value-format="yyyyMMdd" style="width: 100%;" placeholder="加入日期" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="剔除日期" prop="outDate">
+              <el-date-picker v-model="temp.outDate" type="date" format="yyyyMMdd" value-format="yyyyMMdd" style="width: 100%;" placeholder="剔除日期" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="股票代码" prop="symbol">
+              <el-input v-model="temp.symbol" placeholder="股票代码" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="权重" prop="weight">
+              <el-input v-model="temp.weight" placeholder="权重" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="dialogFormVisible = false">
+          取消
+        </el-button>
+        <el-button type="primary" @click="dialogStatus==='insert'?addData():updateData()">
+          确定
+        </el-button>
+      </div>
+    </el-dialog>
+  </div>
 </template>
 
 <script>
@@ -251,3 +294,16 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+/* 查询条件 label 不换行，宽度不足时由输入框收缩 */
+.filter-container .el-form-item__label {
+  white-space: nowrap;
+}
+.date-sep {
+  display: inline-block;
+  width: 20px;
+  text-align: center;
+  color: #909399;
+}
+</style>
